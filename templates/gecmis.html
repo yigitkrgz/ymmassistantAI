@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | Arşiv</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['"Inter"', 'sans-serif'], } } } }
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans antialiased overflow-hidden flex h-screen">
+
+    <aside class="w-[280px] h-full flex-shrink-0 bg-white dark:bg-[#0f1115] border-r border-slate-200 dark:border-slate-800/60 flex flex-col justify-between z-20">
+        <div>
+            <div class="h-20 flex items-center justify-center px-6 border-b border-slate-200 dark:border-slate-800/60">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white mr-3"><i class="fa-solid fa-scale-balanced text-sm"></i></div>
+                <div class="flex flex-col"><span class="font-bold text-lg tracking-tight leading-none">YMM <span class="text-blue-500">AI</span></span></div>
+            </div>
+            <div class="p-4 space-y-1">
+                <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 mt-4 text-center">Sistem Menüsü</p>
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-layer-group w-4"></i> Dashboard</a>
+                <a href="/is-akisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-bars-progress w-4"></i> İş Akışı</a>
+                <a href="/takvim" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-regular fa-calendar-days w-4"></i> Ajanda</a>
+                <a href="/mukellef-havuzu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-users w-4"></i> Müşteri Portföyü</a>
+                
+                {% if role == 'admin' %}
+                <a href="/kullanicilar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-user-tie w-4"></i> Personel Yönetimi</a>
+                <a href="/gecmis" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-semibold text-sm transition-all"><i class="fa-solid fa-box-archive w-4 text-blue-500"></i> Rapor Arşivi</a>
+                <a href="/sablonlar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-file-word w-4"></i> Şablon Yönetimi</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800/60">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <div class="flex flex-col"><span class="text-xs font-bold">{{ session.get('kullanici_adi', 'Yönetici') }}</span></div>
+                <button id="theme-toggle" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition-colors"><i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i></button>
+            </div>
+            <a href="/logout" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 text-xs font-bold transition-all"><i class="fa-solid fa-power-off"></i> Çıkış</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth pb-20">
+        <header class="sticky top-0 z-30 bg-[#fafafa]/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/60 h-20 px-8 flex items-center justify-center">
+            <div class="text-center">
+                <h1 class="text-xl font-bold tracking-tight">Rapor Arşivi</h1>
+                <p class="text-xs text-slate-500 mt-0.5 font-medium">Üretilen tüm raporları filtreleyin ve indirin.</p>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto space-y-8">
+            <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <input type="text" id="searchFirma" placeholder="Firma Adı veya Yıl ara..." onkeyup="filterReports()" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                    <button class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl text-sm" onclick="document.getElementById('searchFirma').value=''; filterReports();">Temizle</button>
+                </div>
+
+                {% if yildizli_raporlar %}
+                <h2 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-4"><i class="fa-solid fa-star mr-1"></i> Favori Raporlar</h2>
+                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800/80 rounded-xl mb-8">
+                    <table id="yildizliTable" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-slate-800/60">
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Firma</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dönem</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tür</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tarih</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in yildizli_raporlar %}
+                            <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.01] border-b border-slate-100 dark:border-slate-800/40 last:border-0">
+                                <td class="py-3 px-4 text-sm font-bold">{{ r[1] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[2] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[3] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[4] }}</td>
+                                <td class="py-3 px-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <a href="/indir/{{ r[0] }}" class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 hover:text-white transition-colors">İndir</a>
+                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post"><button type="submit" class="bg-amber-50 dark:bg-amber-500/10 text-amber-500 border border-amber-200 dark:border-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-white transition-colors">Çıkar</button></form>
+                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4"><i class="fa-solid fa-list mr-1"></i> Tüm Arşiv</h2>
+                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800/80 rounded-xl">
+                    <table id="digerTable" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-slate-800/60">
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Firma</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dönem</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tür</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tarih</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in diger_raporlar %}
+                            <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.01] border-b border-slate-100 dark:border-slate-800/40 last:border-0">
+                                <td class="py-3 px-4 text-sm font-bold">{{ r[1] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[2] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[3] }}</td>
+                                <td class="py-3 px-4 text-sm text-slate-500">{{ r[4] }}</td>
+                                <td class="py-3 px-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <a href="/indir/{{ r[0] }}" class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 hover:text-white transition-colors">İndir</a>
+                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post"><button type="submit" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors">Favori</button></form>
+                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light'); } 
+            else { html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark'); }
+        });
+
+        function filterReports() {
+            let text = document.getElementById("searchFirma").value.toUpperCase();
+            let tables = [document.getElementById("yildizliTable"), document.getElementById("digerTable")];
+            tables.forEach(table => {
+                if(!table) return;
+                let trs = table.getElementsByTagName("tr");
+                for (let i = 1; i < trs.length; i++) { 
+                    let tdFirma = trs[i].getElementsByTagName("td")[0];
+                    let tdDonem = trs[i].getElementsByTagName("td")[1];
+                    let tdTur = trs[i].getElementsByTagName("td")[2];
+                    if (tdFirma && tdDonem && tdTur) {
+                        let matchText = ((tdFirma.textContent) + " " + (tdDonem.textContent)).toUpperCase().indexOf(text) > -1;
+                        trs[i].style.display = matchText ? "" : "none";
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

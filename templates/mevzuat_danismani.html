@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | Mevzuat Asistanı</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['"Inter"', 'sans-serif'], } } } }
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans antialiased overflow-hidden flex h-screen">
+
+    <aside class="w-[280px] h-full flex-shrink-0 bg-white dark:bg-[#0f1115] border-r border-slate-200 dark:border-slate-800/60 flex flex-col justify-between z-20">
+        <div>
+            <div class="h-20 flex items-center justify-center px-6 border-b border-slate-200 dark:border-slate-800/60">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white mr-3"><i class="fa-solid fa-scale-balanced text-sm"></i></div>
+                <div class="flex flex-col"><span class="font-bold text-lg tracking-tight leading-none">YMM <span class="text-blue-500">AI</span></span></div>
+            </div>
+            <div class="p-4 space-y-1">
+                <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 mt-4 text-center">Sistem Menüsü</p>
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-layer-group w-4"></i> Dashboard</a>
+                <a href="/is-akisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-bars-progress w-4"></i> İş Akışı</a>
+                <a href="/takvim" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-regular fa-calendar-days w-4"></i> Ajanda</a>
+                <a href="/mukellef-havuzu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-users w-4"></i> Müşteri Portföyü</a>
+                
+                {% if role == 'admin' %}
+                <a href="/kullanicilar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-user-tie w-4"></i> Personel Yönetimi</a>
+                <a href="/gecmis" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-box-archive w-4"></i> Rapor Arşivi</a>
+                <a href="/sablonlar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-file-word w-4"></i> Şablon Yönetimi</a>
+                {% endif %}
+                
+                <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 mt-6 text-center">Araçlar</p>
+                <a href="/mevzuat-danismani" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-semibold text-sm transition-all">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-robot w-4 text-emerald-500"></i> Mevzuat Asistanı</div>
+                </a>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800/60">
+            <button id="theme-toggle" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 text-xs font-bold transition-colors mb-2"><i class="fa-solid fa-moon dark:hidden mr-2"></i> Koyu Tema <i class="fa-solid fa-sun hidden dark:inline-block mr-2"></i></button>
+            <a href="/" class="flex items-center justify-center w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-bold transition-all">Geri Dön</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full flex flex-col bg-slate-50 dark:bg-[#0a0a0a]">
+        
+        <header class="h-16 border-b border-slate-200 dark:border-slate-800/60 flex items-center justify-center bg-white/50 dark:bg-[#111318]/50 backdrop-blur-md">
+            <h1 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-sparkles text-blue-500"></i> YZ Mevzuat Tarayıcısı</h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 pb-20" id="chatBox">
+            <div class="flex items-start gap-4 animate-[fadeIn_0.3s_ease] mb-4">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white flex-shrink-0 shadow-sm"><i class="fa-solid fa-robot text-xs"></i></div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-none p-4 text-sm leading-relaxed max-w-[85%] shadow-sm glass-edge">
+                    Merhaba! Ben YMM yapay zeka asistanıyım. Güncel Resmi Gazete kararları, sirkülerler veya vergi kanunları hakkında size nasıl yardımcı olabilirim? İsterseniz belge yükleyerek dosya analizi de yapabiliriz.
+                </div>
+            </div>
+        </div>
+
+        <div class="text-xs text-slate-400 ml-16 mb-2 hidden font-bold" id="loadingIndicator"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Asistan inceliyor...</div>
+
+        <div class="p-4 bg-white/50 dark:bg-[#111318]/50 backdrop-blur-md border-t border-slate-200 dark:border-slate-800/60 pb-8">
+            <div class="max-w-4xl mx-auto relative pb-4">
+                <div id="ai-chat-root" class="w-full"></div>
+                <div class="text-[10px] text-center text-slate-400 mt-4 font-medium">Yapay zeka hata yapabilir, kritik kararlarda mevzuatı teyit ediniz.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script type="module" src="{{ url_for('static', filename='js/ai-chat-bundle.js') }}"></script>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light'); } 
+            else { html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark'); }
+        });
+    </script>
+</body>
+</html>

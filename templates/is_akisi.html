@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | İş Akışı</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['"Inter"', 'sans-serif'], } } } }
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans antialiased overflow-hidden flex h-screen">
+
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth pb-10">
+        <header class="sticky top-0 z-30 bg-[#fafafa]/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/60 h-20 px-8 flex items-center justify-center">
+            <div class="text-center">
+                <h1 class="text-xl font-bold tracking-tight">İş Akış Panosu</h1>
+                <p class="text-xs text-slate-500 mt-0.5 font-medium">Raporların aşamalarını güncelleyin.</p>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-[1600px] mx-auto">
+            <div class="flex gap-6 overflow-x-auto pb-8 snap-x">
+                
+                <div class="w-[320px] min-w-[320px] flex-shrink-0 flex flex-col gap-4 snap-start">
+                    <div class="flex items-center justify-between border-b-2 border-slate-300 dark:border-slate-700 pb-2 px-1">
+                        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Taslak Bekleyen</h2>
+                        <span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md text-xs font-bold">{{ taslak|length }}</span>
+                    </div>
+                    {% for r in taslak %}
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h3 class="font-bold text-sm mb-1 truncate">{{ r[1] }}</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">{{ r[3] }}<br>Dönem: <strong class="text-slate-700 dark:text-slate-300">{{ r[2] }}</strong></p>
+                        <div class="flex items-center gap-2 mb-4 text-[10px] font-bold text-blue-500"><i class="fa-regular fa-calendar"></i> {{ r[4] }}</div>
+                        <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <form action="/durum-guncelle/{{ r[0] }}" method="post" class="flex-1 flex gap-2">
+                                <select name="durum" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none dark:text-white px-2 cursor-pointer">
+                                    <option value="Taslak" selected>Taslak</option><option value="Onay Bekliyor">Onaya Gönder</option><option value="Vergi Dairesinde">VD'ye İlet</option><option value="Tamamlandı">Tamamla</option>
+                                </select>
+                                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-check"></i></button>
+                            </form>
+                            {% if role == 'admin' %}
+                            <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                                <button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-2 rounded-lg text-xs hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="w-[320px] min-w-[320px] flex-shrink-0 flex flex-col gap-4 snap-start">
+                    <div class="flex items-center justify-between border-b-2 border-amber-400 dark:border-amber-500/50 pb-2 px-1">
+                        <h2 class="text-xs font-bold text-amber-500 uppercase tracking-widest">Onay Sürecinde</h2>
+                        <span class="bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-md text-xs font-bold">{{ onay_bekleyen|length }}</span>
+                    </div>
+                    {% for r in onay_bekleyen %}
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h3 class="font-bold text-sm mb-1 truncate">{{ r[1] }}</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">{{ r[3] }}<br>Dönem: <strong class="text-slate-700 dark:text-slate-300">{{ r[2] }}</strong></p>
+                        <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <form action="/durum-guncelle/{{ r[0] }}" method="post" class="flex-1 flex gap-2">
+                                <select name="durum" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none dark:text-white px-2 cursor-pointer">
+                                    <option value="Taslak">Taslağa Al</option><option value="Onay Bekliyor" selected>Onayda</option><option value="Vergi Dairesinde">VD'ye İlet</option><option value="Tamamlandı">Tamamla</option>
+                                </select>
+                                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-check"></i></button>
+                            </form>
+                            {% if role == 'admin' %}
+                            <form action="/rapor-sil/{{ r[0] }}" method="post"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-2 rounded-lg text-xs hover:bg-red-500 hover:text-white"><i class="fa-solid fa-trash"></i></button></form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="w-[320px] min-w-[320px] flex-shrink-0 flex flex-col gap-4 snap-start">
+                    <div class="flex items-center justify-between border-b-2 border-blue-400 dark:border-blue-500/50 pb-2 px-1">
+                        <h2 class="text-xs font-bold text-blue-500 uppercase tracking-widest">Vergi Dairesinde</h2>
+                        <span class="bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-md text-xs font-bold">{{ islemde|length }}</span>
+                    </div>
+                    {% for r in islemde %}
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h3 class="font-bold text-sm mb-1 truncate">{{ r[1] }}</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">{{ r[3] }}<br>Dönem: <strong class="text-slate-700 dark:text-slate-300">{{ r[2] }}</strong></p>
+                        <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <form action="/durum-guncelle/{{ r[0] }}" method="post" class="flex-1 flex gap-2">
+                                <select name="durum" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none dark:text-white px-2 cursor-pointer">
+                                    <option value="Taslak">Taslağa Al</option><option value="Onay Bekliyor">Onayda</option><option value="Vergi Dairesinde" selected>VD'de</option><option value="Tamamlandı">Tamamla</option>
+                                </select>
+                                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-check"></i></button>
+                            </form>
+                            {% if role == 'admin' %}
+                            <form action="/rapor-sil/{{ r[0] }}" method="post"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-2 rounded-lg text-xs hover:bg-red-500 hover:text-white"><i class="fa-solid fa-trash"></i></button></form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="w-[320px] min-w-[320px] flex-shrink-0 flex flex-col gap-4 snap-start">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-400 dark:border-emerald-500/50 pb-2 px-1">
+                        <h2 class="text-xs font-bold text-emerald-500 uppercase tracking-widest">Tamamlandı</h2>
+                        <span class="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md text-xs font-bold">{{ tamamlandi|length }}</span>
+                    </div>
+                    {% for r in tamamlandi %}
+                    <div class="bg-white/50 dark:bg-[#111318]/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 opacity-70 hover:opacity-100 transition-opacity glass-edge">
+                        <h3 class="font-bold text-sm mb-1 truncate line-through">{{ r[1] }}</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">{{ r[3] }}</p>
+                        <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <form action="/durum-guncelle/{{ r[0] }}" method="post" class="flex-1 flex gap-2">
+                                <select name="durum" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none dark:text-white px-2">
+                                    <option value="Taslak">Geri Al (Taslak)</option><option value="Tamamlandı" selected>Tamamlandı</option>
+                                </select>
+                                <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-check"></i></button>
+                            </form>
+                            {% if role == 'admin' %}
+                            <form action="/rapor-sil/{{ r[0] }}" method="post"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-2 rounded-lg text-xs hover:bg-red-500 hover:text-white"><i class="fa-solid fa-trash"></i></button></form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light'); } 
+            else { html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark'); }
+        });
+    </script>
+</body>
+</html>

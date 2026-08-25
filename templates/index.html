@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | Denetim Portalı</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}" />
+
+    <script>
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } 
+        else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-['Inter'] antialiased selection:bg-blue-500/30 overflow-hidden flex h-screen">
+
+    <script id="dashboard-data" type="application/json">
+        {
+            "role": "{{ role }}",
+            "aylikVeriler": {{ aylik_veriler | default([0,0,0,0,0,0,0,0,0,0,0,0]) | tojson }},
+            "turIsimleri": {{ tur_isimleri | default([]) | tojson }},
+            "turSayilari": {{ tur_sayilari | default([]) | tojson }}
+        }
+    </script>
+
+    <aside class="w-[280px] h-full flex-shrink-0 bg-white dark:bg-[#0f1115] border-r border-slate-200 dark:border-slate-800/60 flex flex-col justify-between z-20 transition-colors">
+        <div>
+            <div class="h-20 flex items-center justify-center px-6 border-b border-slate-200 dark:border-slate-800/60">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 mr-3">
+                    <i class="fa-solid fa-scale-balanced text-sm"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg tracking-tight leading-none">YMM <span class="text-blue-500">AI</span></span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-widest mt-1 uppercase">Denetim Ağı</span>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-1">
+                <p class="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 mt-4 text-center">Sistem Menüsü</p>
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-semibold text-sm transition-all"><i class="fa-solid fa-layer-group w-4 text-blue-500"></i> Dashboard</a>
+                <a href="/is-akisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-solid fa-bars-progress w-4"></i> İş Akışı</a>
+                <a href="/takvim" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-regular fa-calendar-days w-4"></i> Ajanda</a>
+                <a href="/mukellef-havuzu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-solid fa-users w-4"></i> Müşteri Portföyü</a>
+                
+                {% if role == 'admin' %}
+                <a href="/kullanicilar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-solid fa-user-tie w-4"></i> Personel Yönetimi</a>
+                <a href="/gecmis" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-solid fa-box-archive w-4"></i> Rapor Arşivi</a>
+                <a href="/sablonlar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all"><i class="fa-solid fa-file-word w-4 text-blue-500"></i> Şablon Yönetimi</a>
+                {% endif %}
+
+                <p class="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 mt-6 text-center">Araçlar</p>
+                <a href="/mevzuat-danismani" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white font-medium text-sm transition-all group">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-robot w-4 text-emerald-500 group-hover:animate-pulse"></i> Mevzuat Asistanı</div>
+                    <span class="text-[9px] bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md font-bold uppercase">YZ</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800/60">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <div class="flex flex-col">
+                    <span class="text-xs font-bold">{{ session.get('kullanici_adi', 'Kullanıcı Paneli') }}</span>
+                    <span class="text-[10px] text-slate-500 font-medium mt-0.5">{% if role == 'admin' %}🟢 Tam Yetki{% else %}👤 Personel{% endif %}</span>
+                </div>
+                <button id="theme-toggle" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <i class="fa-solid fa-moon dark:hidden text-xs"></i>
+                    <i class="fa-solid fa-sun hidden dark:block text-xs"></i>
+                </button>
+            </div>
+            <a href="/logout" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 text-xs font-bold transition-all"><i class="fa-solid fa-power-off"></i> Güvenli Çıkış</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto bg-[#fafafa] dark:bg-[#0a0a0a] relative scroll-smooth pb-20">
+        
+        <header class="sticky top-0 z-30 bg-[#fafafa]/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/60 h-20 px-8 flex items-center justify-center">
+            <div class="text-center">
+                <h1 class="text-xl font-bold tracking-tight">Merkezi Denetim Paneli</h1>
+                <p class="text-xs text-slate-500 mt-0.5 font-medium">Sistem durumu optimal. Hoş geldiniz.</p>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-[1600px] mx-auto space-y-8">
+            
+            {% if role == 'admin' %}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm hover:border-blue-500/30 transition-colors glass-edge text-center">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-3"><i class="fa-solid fa-file-contract"></i></div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Üretilen</span>
+                    <h3 class="text-3xl font-black tracking-tight mb-1">{{ ist_rap }}</h3>
+                    <p class="text-xs text-slate-500 font-medium">Toplam onaylı rapor</p>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm hover:border-amber-500/30 transition-colors glass-edge text-center">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-3"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Bekleyen</span>
+                    <h3 class="text-3xl font-black tracking-tight mb-1">{{ is_taslak }}</h3>
+                    <p class="text-xs text-slate-500 font-medium">İşlem sırasındaki taslaklar</p>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm hover:border-emerald-500/30 transition-colors glass-edge text-center">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3"><i class="fa-regular fa-building"></i></div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Müşteri</span>
+                    <h3 class="text-3xl font-black tracking-tight mb-1">{{ ist_muk }}</h3>
+                    <p class="text-xs text-slate-500 font-medium">Sisteme kayıtlı mükellef</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6 text-center"><i class="fa-solid fa-chart-line mr-2"></i>Aylık Üretim İstatistiği</h2>
+                    <div class="h-[220px] w-full"><canvas id="aylikGrafik"></canvas></div>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6 text-center"><i class="fa-solid fa-chart-pie mr-2"></i>Rapor Türü Dağılımı</h2>
+                    <div class="h-[220px] w-full"><canvas id="turGrafik"></canvas></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                
+                <div class="xl:col-span-2 flex flex-col gap-6">
+                    
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm glass-edge overflow-hidden flex flex-col">
+                        <div class="p-6 border-b border-slate-200 dark:border-slate-800/60 bg-slate-50/50 dark:bg-white/[0.02] text-center">
+                            <h2 class="text-lg font-bold tracking-tight flex items-center justify-center gap-2"><i class="fa-solid fa-microchip text-blue-500"></i> Yeni Rapor Motoru</h2>
+                            <p class="text-xs text-slate-500 font-medium mt-1">Yapay zeka ile mizan ve beyannameleri saniyeler içinde tasdik raporlarına dönüştürün.</p>
+                        </div>
+                        
+                        <form id="ymm-form" enctype="multipart/form-data" class="p-6 flex-1 flex flex-col gap-6">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1 text-center">Rapor Şablonu</label>
+                                <div class="relative">
+                                    <select name="rapor_turu" id="rapor_turu_select" required onchange="toggleManuelRapor()" class="w-full appearance-none bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-semibold focus:ring-1 focus:ring-blue-500 outline-none dark:text-white cursor-pointer transition-colors hover:bg-white dark:hover:bg-[#151821] text-center">
+                                        <option value="" disabled selected>-- Rapor Şablonu Seçin --</option>
+                                        <option value="4" class="text-blue-500">🌟 Tam Tasdik Raporu</option>
+                                        <option value="1">Nakdi Sermaye Artışı İndirimi Raporu</option>
+                                        <option value="2">Gayrimenkul Satış Kazancı İstisnası Raporu</option>
+                                        <option value="3">Kurumlar Vergisi İndirim ve İstisna Tasdik Raporu</option>
+                                        {% for s in sablonlar %}
+                                            {% if s not in ['kv_indirim_istisna_ornek.docx', 'tam_tasdik_ornek.docx'] %}
+                                                <option value="{{ s }}">📄 {{ s.replace('.docx', '').replace('_', ' ').upper() }}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <option value="manuel" class="text-emerald-500 font-bold">➕ Yeni Rapor Türü Ekle (Örnek Şablon ile)</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-400"><i class="fa-solid fa-chevron-down text-xs"></i></div>
+                                </div>
+                            </div>
+
+                            <!-- MANUEL RAPOR ADI VE ÖRNEK DOSYA YÜKLEME ALANI -->
+                            <div id="manuel_rapor_div" class="hidden mt-2 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 p-5 rounded-2xl space-y-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-2 text-center">Yeni Rapor Türü Adı</label>
+                                    <input type="text" name="manuel_rapor_turu" id="manuel_rapor_input" placeholder="Örn: KDV İadesi Tasdik Raporu" class="w-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-2 text-center">Yapay Zekanın Örnek Alacağı Word Şablonu (.docx)</label>
+                                    <input type="file" name="manuel_sablon_dosyasi" id="manuel_sablon_input" accept=".docx" class="w-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-xs font-medium dark:text-white cursor-pointer" />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1 text-center">Firma / Mükellef</label>
+                                    <input type="text" name="firma_girdisi" list="mukellef-list" placeholder="Arama yapın..." required autocomplete="off" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white placeholder-slate-400 transition-colors text-center" />
+                                    <datalist id="mukellef-list">{% for m in mukellefler %}<option value="{{ m[1] }}">VD: {{ m[2] }} | VKN: {{ m[3] }}</option>{% endfor %}</datalist>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1 text-center">Mali Yıl / Dönem</label>
+                                    <input type="text" name="donem" placeholder="Örn: 2026 Özel Hesap Dönemi" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white placeholder-slate-400 transition-colors text-center" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1 text-center">Özel İnceleme Notları <span class="normal-case text-slate-400 font-medium">(Opsiyonel)</span></label>
+                                <textarea name="ozel_bilgi" rows="2" placeholder="Rapora eklenecek özel uyarı veya dikkat çekilecek hususlar..." class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white placeholder-slate-400 resize-y transition-colors text-center"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1 text-center">Veri Kaynakları (PDF/XLSX) - Opsiyonel</label>
+                                <div class="border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-[#0a0a0a]/50 rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/5 transition-all group" id="upload-zone">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-blue-500 transition-colors mb-2"></i>
+                                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300" id="upload-main-text">Belgeleri Sürükleyin veya Seçin</h3>
+                                    <input type="file" name="dosyalar" id="file-input" multiple class="hidden" />
+                                </div>
+                                <div id="file-list" class="mt-3 p-3 bg-slate-50 dark:bg-white/5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hidden flex-col gap-1.5 items-center"></div>
+                            </div>
+
+                            <div id="mizan-preview-card" class="hidden bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl p-4 text-center">
+                                <div class="flex items-center justify-center gap-2 mb-2"><i class="fa-solid fa-file-excel text-emerald-500"></i><h2 class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Mizan Denge Kontrolü</h2></div>
+                                <div id="mizan-stats" class="text-xs text-slate-700 dark:text-slate-300 mx-auto"></div>
+                            </div>
+
+                            <button class="mt-auto w-full py-3.5 bg-slate-900 dark:bg-white hover:bg-blue-600 dark:hover:bg-blue-500 text-white dark:text-slate-900 dark:hover:text-white font-bold rounded-xl shadow-sm hover:shadow-blue-500/25 transition-all text-sm flex items-center justify-center gap-2" id="submit-btn" type="submit">
+                                <i class="fa-solid fa-bolt"></i> Analizi Başlat ve Raporla
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm glass-edge overflow-hidden flex flex-col p-6">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 text-center"><i class="fa-solid fa-magnifying-glass mr-2 text-blue-500"></i>Evrak İçi Arama Motoru</label>
+                        <p class="text-xs text-slate-500 font-medium mb-4 text-center">Yukarıda yüklediğiniz belgeler hakkında spesifik bir soru sorun.</p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="chat-query" placeholder="Soru: Beyannamede ödenecek vergi ne kadar?" class="flex-1 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3.5 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white transition-colors text-center sm:text-left" />
+                            <button type="button" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-3.5 rounded-xl font-bold hover:opacity-80 transition-opacity text-sm whitespace-nowrap" id="chat-submit-btn"><i class="fa-solid fa-arrow-right"></i> Sorgula</button>
+                        </div>
+                        <div id="chat-response" class="hidden mt-4 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 p-5 rounded-xl text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300"></div>
+                    </div>
+
+                </div>
+
+                <div class="xl:col-span-1 flex flex-col gap-6">
+                    
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-user-plus text-blue-500"></i> Hızlı Müşteri Kaydı</h2>
+                        
+                        <form action="/mukellef-ekle" method="post" class="space-y-3">
+                            <input type="text" name="unvan" placeholder="Firma Ünvanı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <div class="flex gap-2">
+                                <input type="text" name="vergi_dairesi" placeholder="Vergi Dairesi" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                                <input type="text" name="vergi_no" placeholder="VKN / T.C." required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" name="adres" placeholder="Adres (Opsiyonel)" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                                <input type="text" name="telefon" placeholder="Telefon (Opsiyonel)" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-500 dark:hover:bg-blue-500 text-blue-600 dark:text-blue-400 hover:text-white font-bold rounded-lg transition-colors text-xs border border-blue-200 dark:border-blue-500/20 hover:border-transparent"><i class="fa-solid fa-plus mr-1"></i> Havuza Ekle</button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-file-signature text-emerald-500"></i> Sözleşme Taslağı</h2>
+                        <form action="/teklif-olustur" method="post" target="_blank" class="space-y-3" onsubmit="this.querySelector('button').innerHTML = '<i class=\'fa-solid fa-circle-notch fa-spin\'></i>';">
+                            <input type="text" name="teklif_firma" placeholder="Firma Adı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
+                            <div class="flex gap-2">
+                                <input type="text" name="teklif_ciro" placeholder="Ciro" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
+                                <input type="text" name="teklif_isci" placeholder="Çalışan" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
+                            </div>
+                            <input type="text" name="teklif_aktif" placeholder="Aktif Büyüklük" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
+                            <button type="submit" class="w-full py-2 bg-slate-100 dark:bg-white/5 hover:bg-emerald-500 dark:hover:bg-emerald-500 text-slate-700 dark:text-slate-300 hover:text-white font-bold rounded-lg transition-colors text-xs border border-slate-200 dark:border-white/10 hover:border-transparent">Word Olarak İndir</button>
+                        </form>
+                    </div>
+
+                    {% if role == 'admin' %}
+                    <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
+                        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-sliders text-blue-500"></i> Sistem & Veritabanı</h2>
+                        
+                        <form action="/ayarlari-kaydet" method="post" class="space-y-3 mb-6">
+                            <input type="text" name="ymm_adi" value="{{ ayarlar[0] }}" placeholder="YMM Adı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <input type="text" name="ymm_oda" value="{{ ayarlar[1] }}" placeholder="Oda" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <div class="flex gap-2">
+                                <input type="text" name="ymm_sicil" value="{{ ayarlar[2] }}" placeholder="Sicil" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                                <input type="text" name="ymm_muhur" value="{{ ayarlar[3] }}" placeholder="Mühür" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            </div>
+                            <input type="text" name="ymm_adres" value="{{ ayarlar[4] }}" placeholder="Adres" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <input type="text" name="ymm_tel" value="{{ ayarlar[5] }}" placeholder="Telefon" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <input type="password" name="api_key" value="{{ ayarlar[6] }}" placeholder="API Key" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <div class="flex gap-2 mt-2 pt-3 border-t border-slate-200 dark:border-slate-800/60">
+                                <input type="text" name="admin_user" value="{{ ayarlar[7] }}" placeholder="Admin Kullanıcı" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-red-500 outline-none dark:text-white text-center" />
+                                <input type="password" name="admin_pass" value="{{ ayarlar[8] }}" placeholder="Admin Şifre" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-red-500 outline-none dark:text-white text-center" />
+                            </div>
+                            <button type="submit" class="w-full py-2 bg-slate-100 dark:bg-white/5 hover:bg-blue-500 dark:hover:bg-blue-500 text-slate-700 dark:text-slate-300 hover:text-white font-bold rounded-lg transition-colors text-xs border border-slate-200 dark:border-white/10 hover:border-transparent mt-2">Ayarları Kaydet</button>
+                        </form>
+
+                        <div class="border-t border-slate-200 dark:border-slate-800/60 pt-4 mt-4">
+                            <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 text-center">Yedekleme & Arşiv</h3>
+                            <div class="flex gap-2 mb-3">
+                                <form action="/yedek-al" method="get" class="w-1/2">
+                                    <button type="submit" class="w-full py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 rounded-lg text-[10px] font-bold hover:bg-emerald-500 hover:text-white transition-colors"><i class="fa-solid fa-download"></i> Yedekle</button>
+                                </form>
+                                <form action="/sistem-temizle" method="post" class="w-1/2" onsubmit="return confirm('Tüm arşiv silinecektir. Emin misiniz?');">
+                                    <button type="submit" class="w-full py-2 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-lg text-[10px] font-bold hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash"></i> Temizle</button>
+                                </form>
+                            </div>
+                            
+                            {% if mevcut_yedekler %}
+                            <div class="space-y-2 mt-3">
+                                {% for y in mevcut_yedekler %}
+                                <div class="flex items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 p-2 rounded-lg">
+                                    <span class="text-[9px] text-slate-500 font-mono">{{ y.replace('YMM_Yedek_', '').replace('.db', '') }}</span>
+                                    <div class="flex gap-1">
+                                        <a href="/yedek-indir/{{ y }}" class="w-6 h-6 rounded flex items-center justify-center bg-blue-50 dark:bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white transition-colors"><i class="fa-solid fa-download text-[10px]"></i></a>
+                                        <form action="/geri-yukle/{{ y }}" method="post" style="margin:0;" onsubmit="return confirm('Sistem bu yedeğe dönecek. Emin misiniz?');">
+                                            <button type="submit" class="w-6 h-6 rounded flex items-center justify-center bg-amber-50 dark:bg-amber-500/10 text-amber-500 hover:bg-amber-500 hover:text-white transition-colors"><i class="fa-solid fa-rotate-left text-[10px]"></i></button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 dark:bg-black border border-slate-800 rounded-2xl flex flex-col flex-1 overflow-hidden shadow-lg shadow-black/20 min-h-[250px] max-h-[350px]">
+                        <div class="bg-slate-800/50 dark:bg-[#111318] px-4 py-2 border-b border-slate-700 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-1.5"><div class="w-2.5 h-2.5 rounded-full bg-red-500"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div><div class="w-2.5 h-2.5 rounded-full bg-green-500"></div></div>
+                                <span class="text-[10px] font-mono text-slate-400 ml-2">sys_logs.txt</span>
+                            </div>
+                            <a href="/loglari-indir" class="text-[10px] font-bold text-blue-400 hover:text-white transition-colors" title="Logları İndir"><i class="fa-solid fa-download"></i></a>
+                        </div>
+                        <div class="p-4 flex-1 overflow-y-auto font-mono text-[11px] leading-relaxed scrollbar-thin scrollbar-thumb-slate-700">
+                            {% for log in sistem_loglari %}
+                            <div class="mb-2 border-b border-slate-800/50 pb-2 text-center">
+                                <span class="text-slate-500 block text-[9px] mb-0.5">[{{ log[0] }}]</span> 
+                                <span class="text-blue-400 font-bold">{{ log[1] }}</span>: 
+                                <span class="text-emerald-400">{{ log[2] }}</span> <br>
+                                <span class="text-slate-300">{{ log[3] }}</span>
+                            </div>
+                            {% endfor %}
+                            {% if not sistem_loglari %}
+                            <div class="text-slate-500 text-center mt-10">_No logs found_</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="loading-modal" class="fixed inset-0 bg-white/80 dark:bg-[#0a0a0a]/90 backdrop-blur-sm z-[9999] hidden justify-center items-center p-4">
+        <div class="bg-white dark:bg-[#111318] p-8 rounded-3xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-800 text-center glass-edge">
+            <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-black tracking-tight mb-6 text-center">Yapay Zeka Devrede</h2>
+            
+            <div class="space-y-4 text-left px-2">
+                <div class="flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300" id="step1">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i> <span>Evraklar Okunuyor...</span>
+                </div>
+                <div class="flex items-center justify-center gap-3 text-sm font-medium text-slate-400 transition-all duration-300 opacity-50" id="step2">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i> <span>Mevzuat Yorumlanıyor...</span>
+                </div>
+                <div class="flex items-center justify-center gap-3 text-sm font-medium text-slate-400 transition-all duration-300 opacity-50" id="step3">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i> <span>Word Raporu Çiziliyor...</span>
+                </div>
+            </div>
+            
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-8 overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full transition-all duration-700 ease-out" id="pBar" style="width: 0%"></div>
+            </div>
+            
+            <button id="done-button" class="hidden w-full mt-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all text-sm">Sisteme Dön</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light');
+            } else {
+                html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark');
+            }
+            if (typeof updateChartTheme === 'function') updateChartTheme();
+        });
+
+        function updateChartTheme(){
+            const isDark = document.documentElement.classList.contains('dark');
+            const color = isDark ? '#94a3b8' : '#64748b'; 
+            const gridColor = isDark ? 'rgba(30,41,59, 0.5)' : 'rgba(226,232,240, 0.5)'; 
+            if(window.aylikChart){ window.aylikChart.options.scales.x.ticks.color = color; window.aylikChart.options.scales.y.ticks.color = color; window.aylikChart.options.scales.y.grid.color = gridColor; window.aylikChart.update(); }
+            if(window.turChart){ window.turChart.options.plugins.legend.labels.color = color; window.turChart.update(); }
+        }
+
+        // MANUEL RAPOR İSİM VE DOSYA ALANINI GÖSTER/GİZLE
+        function toggleManuelRapor() {
+            const select = document.getElementById("rapor_turu_select");
+            const div = document.getElementById("manuel_rapor_div");
+            const input = document.getElementById("manuel_rapor_input");
+            if (select.value === "manuel") {
+                div.style.display = "block";
+                input.required = true;
+            } else {
+                div.style.display = "none";
+                input.required = false;
+                input.value = "";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const dataElement = document.getElementById('dashboard-data');
+            if (dataElement) {
+                const data = JSON.parse(dataElement.textContent);
+                if (data.role === 'admin') {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const textColor = isDark ? '#94a3b8' : '#64748b';
+                    const gridColor = isDark ? 'rgba(30,41,59, 0.5)' : 'rgba(226,232,240, 0.5)';
+                    
+                    if (document.getElementById('aylikGrafik')) {
+                        window.aylikChart = new Chart(document.getElementById('aylikGrafik').getContext('2d'), {
+                            type: 'line',
+                            data: {
+                                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+                                datasets: [{ label: 'Üretim', data: data.aylikVeriler, borderColor: '#0070f3', backgroundColor: 'rgba(0, 112, 243, 0.1)', borderWidth: 2, fill: true, tension: 0.2, pointRadius: 0 }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid:{color: gridColor}, border:{display:false}, ticks: { color: textColor, font:{family:'Inter'} } }, x: { grid:{display:false}, border:{display:false}, ticks: { color: textColor, font:{family:'Inter'} } } } }
+                        });
+                    }
+                    if (document.getElementById('turGrafik') && data.turIsimleri.length > 0) {
+                        window.turChart = new Chart(document.getElementById('turGrafik').getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.turIsimleri,
+                                datasets: [{ data: data.turSayilari, backgroundColor: ['#0070f3', '#10b981', '#f5a623', '#7928ca'], borderWidth: 0 }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { legend: { position: 'right', labels: { color: textColor, usePointStyle: true, boxWidth: 6, font:{family:'Inter'} } } } }
+                        });
+                    }
+                }
+            }
+        });
+
+        const uploadZone = document.getElementById("upload-zone"), fileInput = document.getElementById("file-input"), fileList = document.getElementById("file-list");
+        uploadZone.addEventListener("click", () => fileInput.click());
+
+        fileInput.addEventListener("change", function () { 
+            if (this.files.length > 0) {
+                fileList.innerHTML = Array.from(this.files).map(f => `<div style="display: flex; justify-content: center; align-items: center;"><i class="fa-solid fa-check" style="color: var(--success); margin-right:6px;"></i> ${f.name}</div>`).join("");
+                fileList.style.display = "block"; 
+                document.getElementById("upload-main-text").innerText = `${this.files.length} Dosya Seçildi`; 
+                uploadZone.style.borderColor = "var(--primary)";
+                
+                let hasExcel = false; let excelFile = null;
+                for(let i=0; i<this.files.length; i++) { if(this.files[i].name.toLowerCase().includes('.xls')) { hasExcel = true; excelFile = this.files[i]; break; } }
+                
+                if(hasExcel) {
+                    document.getElementById("mizan-preview-card").style.display = "block";
+                    document.getElementById("mizan-stats").innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> İşleniyor...";
+                    let fd = new FormData(); fd.append("file", excelFile);
+                    fetch("/api/mizan-analiz", { method: "POST", body: fd }).then(r => r.json()).then(data => {
+                        if(data.error) { document.getElementById("mizan-stats").innerHTML = `<span style="color: var(--danger);">${data.error}</span>`; } 
+                        else {
+                            let cColor = data.durum.includes("Kusursuz") ? "var(--success)" : "var(--warning)";
+                            document.getElementById("mizan-stats").innerHTML = `
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px; gap: 8px;">
+                                    <div style="background:var(--bg-base); padding:8px; border-radius:6px; width:50%; border:1px solid var(--border-soft);">
+                                        <span style="display:block; font-size:9px; text-transform:uppercase; color:var(--text-faint);">Borç Toplamı</span>
+                                        <span style="font-weight:700; color:var(--text-main);">${data.borc}</span>
+                                    </div>
+                                    <div style="background:var(--bg-base); padding:8px; border-radius:6px; width:50%; border:1px solid var(--border-soft);">
+                                        <span style="display:block; font-size:9px; text-transform:uppercase; color:var(--text-faint);">Alacak Toplamı</span>
+                                        <span style="font-weight:700; color:var(--text-main);">${data.alacak}</span>
+                                    </div>
+                                </div>
+                                <div style="color: ${cColor}; font-weight:700; padding-top:4px;">${data.durum}</div>`;
+                        }
+                    }).catch(() => { document.getElementById("mizan-stats").innerHTML = `<span style="color: var(--danger);">Dosya okuma hatası.</span>`; });
+                } else { document.getElementById("mizan-preview-card").style.display = "none"; }
+            } else { 
+                fileList.style.display = "none"; document.getElementById("upload-main-text").innerText = "Dosyaları Buraya Sürükleyin"; 
+                uploadZone.style.borderColor = "var(--border-hard)"; document.getElementById("mizan-preview-card").style.display = "none";
+            }
+        });
+
+        uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.style.borderColor = "var(--primary)"; });
+        uploadZone.addEventListener("dragleave", e => { e.preventDefault(); uploadZone.style.borderColor = "var(--border-hard)"; });
+        uploadZone.addEventListener("drop", e => { e.preventDefault(); uploadZone.style.borderColor = "var(--border-hard)"; fileInput.files = e.dataTransfer.files; fileInput.dispatchEvent(new Event('change')); });
+
+        const form = document.getElementById("ymm-form"), loadingModal = document.getElementById("loading-modal"), doneBtn = document.getElementById("done-button");
+        
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            loadingModal.classList.remove('hidden');
+            loadingModal.style.display = "flex"; 
+            
+            doneBtn.style.display = "none";
+            doneBtn.classList.add('hidden');
+
+            let s1 = document.getElementById('step1'), s2 = document.getElementById('step2'), s3 = document.getElementById('step3'), pBar = document.getElementById('pBar');
+            
+            s1.className = 'flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300'; 
+            s2.className = 'flex items-center justify-center gap-3 text-sm font-medium text-slate-400 transition-all duration-300 opacity-50'; 
+            s3.className = 'flex items-center justify-center gap-3 text-sm font-medium text-slate-400 transition-all duration-300 opacity-50';
+            s1.innerHTML = '<i class="fa-solid fa-chevron-right text-[10px]"></i><span>Evraklar Okunuyor...</span>'; pBar.style.width = '15%';
+
+            setTimeout(() => { s1.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300'; s1.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>Evraklar Başarıyla Okundu</span>'; s2.className = 'flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300'; s2.innerHTML = '<i class="fa-solid fa-chevron-right text-[10px]"></i><span>Mevzuat Yorumlanıyor...</span>'; pBar.style.width = '55%'; }, 2000);
+            setTimeout(() => { if(pBar.style.width !== '100%') { s2.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300'; s2.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>Analiz Tamamlandı</span>'; s3.className = 'flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300'; s3.innerHTML = '<i class="fa-solid fa-chevron-right text-[10px]"></i><span>Resmi Rapor Yazılıyor...</span>'; pBar.style.width = '85%'; } }, 9000);
+
+            fetch("/rapor-olustur", { method: "POST", body: new FormData(form) }).then(r => { if (!r.ok) throw new Error(); return r.blob(); })
+            .then(b => {
+                let raporTuru = form.querySelector('select[name="rapor_turu"]').value;
+                let kisaAd = {"1": "NAKDI_SERMAYE", "2": "GAYRIMENKUL", "3": "KV_TASDIK", "4": "TAM_TASDIK"}[raporTuru] || "RAPOR";
+                
+                if (raporTuru === "manuel") {
+                    let manualInput = form.querySelector('input[name="manuel_rapor_turu"]').value;
+                    kisaAd = manualInput.replace(/[^a-zA-Z0-9]/g, "_").toUpperCase();
+                }
+
+                let donemVal = form.querySelector('input[name="donem"]').value, yilMatch = donemVal.match(/\d{4}/), yil = yilMatch ? yilMatch[0] : new Date().getFullYear();
+                let fGirdi = form.querySelector('input[name="firma_girdisi"]').value, temizFirma = fGirdi.replace(/[^a-zA-Z0-9]/g, "_") || "rapor";
+                let bugun = new Date(), tarihStr = `${String(bugun.getDate()).padStart(2, '0')}${String(bugun.getMonth() + 1).padStart(2, '0')}${bugun.getFullYear()}`;
+                
+                const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${yil}_${kisaAd}_${temizFirma}_${tarihStr}_PRO.docx`; document.body.appendChild(a); a.click(); a.remove();
+                
+                s2.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300'; s3.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300';
+                s2.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>Yapay Zeka Analizi Bitti</span>'; s3.innerHTML = '<i class="fa-solid fa-check-double text-[10px]"></i><span>Rapor PRO ile hazırlandı!</span>';
+                
+                pBar.classList.replace('bg-blue-500', 'bg-emerald-500'); 
+                pBar.style.width = '100%'; 
+                
+                doneBtn.classList.remove('hidden');
+                doneBtn.style.display = "block";
+                
+            }).catch(() => { 
+                s3.className = 'flex items-center justify-center gap-3 text-sm font-bold text-red-500 transition-all duration-300'; s3.innerHTML = '<i class="fa-solid fa-xmark text-[10px]"></i><span>Hata Oluştu! Belgeleri Kontrol Edin.</span>';
+                pBar.classList.replace('bg-blue-500', 'bg-red-500'); 
+                pBar.style.width = '100%'; 
+                
+                doneBtn.classList.remove('hidden', 'bg-emerald-500', 'hover:bg-emerald-600'); 
+                doneBtn.classList.add('bg-red-500', 'hover:bg-red-600');
+                doneBtn.style.display = "block";
+            });
+        });
+        
+        doneBtn.addEventListener("click", () => window.location.reload());
+
+        document.getElementById("chat-submit-btn").addEventListener("click", function () {
+            const q = document.getElementById("chat-query").value.trim(), f = fileInput.files;
+            if (!q || f.length === 0) {
+                alert("Soru sormak için önce veri kaynakları kısmına (yukarıya) evrak yüklemeli ve bir soru yazmalısınız.");
+                return;
+            }
+            const btn = this, box = document.getElementById("chat-response");
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; 
+            box.style.display = "block"; box.innerHTML = "<span style='color: var(--text-faint);'><i class='fa-solid fa-circle-notch fa-spin' style='margin-right: 8px;'></i>Belgeleriniz taranıyor...</span>";
+            
+            const fd = new FormData(); fd.append("soru", q); for(let i=0; i<f.length; i++) fd.append("dosyalar", f[i]);
+            fetch("/belgeye-sor", { method: "POST", body: fd }).then(r => { if(!r.ok) throw new Error(); return r.text(); })
+            .then(t => { 
+                box.innerHTML = `<strong style="color: var(--primary); display:flex; align-items: center; gap: 8px; margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Yapay Zeka Yanıtı:</strong>${t.replace(/\n/g, '<br>')}`; 
+                btn.innerHTML = '<i class="fa-solid fa-arrow-right" style="margin-right: 6px;"></i> Sorgula'; btn.disabled = false; 
+            })
+            .catch(() => { 
+                box.innerHTML = "<span style='color: var(--danger);'><i class='fa-solid fa-triangle-exclamation' style='margin-right: 8px;'></i>Sorgu başarısız oldu.</span>"; 
+                btn.innerHTML = '<i class="fa-solid fa-arrow-right" style="margin-right: 6px;"></i> Sorgula'; btn.disabled = false; 
+            });
+        });
+    </script>
+</body>
+</html>

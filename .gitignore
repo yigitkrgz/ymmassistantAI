@@ -1,0 +1,16 @@
+# Environments
+.env
+
+# Node Modules
+node_modules/
+frontend/node_modules/
+
+# Python Caches
+__pycache__/
+*.py[cod]
+
+# Database & User Uploads
+ymm_veritabani.db
+uploads/
+outputs/
+backups/

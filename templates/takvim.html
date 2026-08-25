@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | Ajanda</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['"Inter"', 'sans-serif'], } } } }
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans antialiased overflow-hidden flex h-screen">
+
+    <aside class="w-[280px] h-full flex-shrink-0 bg-white dark:bg-[#0f1115] border-r border-slate-200 dark:border-slate-800/60 flex flex-col justify-between z-20">
+        <div>
+            <div class="h-20 flex items-center justify-center px-6 border-b border-slate-200 dark:border-slate-800/60">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white mr-3"><i class="fa-solid fa-scale-balanced text-sm"></i></div>
+                <div class="flex flex-col"><span class="font-bold text-lg tracking-tight leading-none">YMM <span class="text-blue-500">AI</span></span></div>
+            </div>
+            <div class="p-4 space-y-1">
+                <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 mt-4 text-center">Sistem Menüsü</p>
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-layer-group w-4"></i> Dashboard</a>
+                <a href="/is-akisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-bars-progress w-4"></i> İş Akışı</a>
+                <a href="/takvim" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-semibold text-sm transition-all"><i class="fa-regular fa-calendar-days w-4 text-blue-500"></i> Ajanda</a>
+                <a href="/mukellef-havuzu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-users w-4"></i> Müşteri Portföyü</a>
+                
+                {% if role == 'admin' %}
+                <a href="/kullanicilar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-user-tie w-4"></i> Personel Yönetimi</a>
+                <a href="/gecmis" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-box-archive w-4"></i> Rapor Arşivi</a>
+                <a href="/sablonlar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-file-word w-4 text-blue-500"></i> Şablon Yönetimi</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800/60">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <div class="flex flex-col"><span class="text-xs font-bold">{{ session.get('kullanici_adi', 'Kullanıcı') }}</span></div>
+                <button id="theme-toggle" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition-colors"><i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i></button>
+            </div>
+            <a href="/logout" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 text-xs font-bold transition-all"><i class="fa-solid fa-power-off"></i> Çıkış</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth pb-20">
+        <header class="sticky top-0 z-30 bg-[#fafafa]/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/60 h-20 px-8 flex items-center justify-center">
+            <div class="text-center">
+                <h1 class="text-xl font-bold tracking-tight">Ajanda ve Toplantılar</h1>
+                <p class="text-xs text-slate-500 mt-0.5 font-medium">Yaklaşan görevlerinizi planlayın.</p>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                    <h2 class="text-xs font-bold text-blue-500 uppercase tracking-widest mb-4 text-center"><i class="fa-solid fa-plus mr-1"></i> Yeni Görev Ekle</h2>
+                    <form action="/takvim-ekle" method="post" class="space-y-3">
+                        <input type="text" name="firma_adi" placeholder="Firma / Kişi" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <input type="text" name="baslik" placeholder="Konu / Başlık" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <input type="datetime-local" name="tarih_saat" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-slate-500" />
+                        <textarea name="aciklama" rows="2" placeholder="Notlar (Opsiyonel)" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white resize-y"></textarea>
+                        <button type="submit" class="w-full py-2.5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors text-sm">Toplantıyı Kaydet</button>
+                    </form>
+                </div>
+
+                {% if role == 'admin' %}
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 text-center"><i class="fa-solid fa-envelope mr-1"></i> Mail Hatırlatıcı</h2>
+                    <p class="text-[10px] text-slate-400 text-center mb-4">Toplantıdan 24 saat önce mail atar.</p>
+                    <form action="/takvim-ayarlar-kaydet" method="post" class="space-y-3">
+                        <input type="email" name="gonderici_mail" value="{{ mail_ayarlari[0] }}" placeholder="Gönderici Gmail" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <input type="password" name="gonderici_sifre" value="{{ mail_ayarlari[1] }}" placeholder="App Password" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <input type="email" name="hedef_mail" value="{{ mail_ayarlari[2] }}" placeholder="Hedef Mailiniz" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <button type="submit" class="w-full py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 font-bold rounded-lg transition-colors text-xs border border-slate-200 dark:border-slate-700">Kaydet</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-white mb-4">Yaklaşan Toplantılar</h2>
+                    <div class="space-y-3">
+                        {% for e in etkinlikler %}
+                        <div class="bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 border-l-4 border-l-blue-500 rounded-xl p-4 flex justify-between items-start transition-transform hover:translate-x-1">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">{{ e[2] }}</h3>
+                                <p class="text-xs text-slate-500 mb-2">{{ e[1] }}</p>
+                                <span class="bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold"><i class="fa-regular fa-clock"></i> {{ e[3].replace('T', ' • ') }}</span>
+                                {% if e[4] %}<p class="text-[11px] text-slate-400 mt-2"><i class="fa-solid fa-note-sticky mr-1"></i> {{ e[4] }}</p>{% endif %}
+                            </div>
+                            <form action="/takvim-sil/{{ e[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                                <button type="submit" class="text-red-500 hover:text-red-600 p-2"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                        {% if not etkinlikler %}<p class="text-sm text-slate-400 text-center py-6">Yaklaşan görev bulunmuyor.</p>{% endif %}
+                    </div>
+                </div>
+
+                {% if gecmis_etkinlikler %}
+                <div class="bg-transparent border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 text-center">Geçmiş Etkinlikler</h2>
+                    <div class="space-y-3 opacity-60 hover:opacity-100 transition-opacity">
+                        {% for e in gecmis_etkinlikler %}
+                        <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex justify-between items-center">
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-500 line-through">{{ e[2] }}</h3>
+                                <p class="text-[10px] text-slate-400">{{ e[1] }} • {{ e[3].replace('T', ' ') }}</p>
+                            </div>
+                            <form action="/takvim-sil/{{ e[0] }}" method="post">
+                                <button type="submit" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light'); } 
+            else { html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark'); }
+        });
+    </script>
+</body>
+</html>

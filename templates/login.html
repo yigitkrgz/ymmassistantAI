@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YMM Asistanı | Sisteme Giriş</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    body { background-color: #000; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.6; animation: float 10s infinite ease-in-out alternate; z-index: 0; }
+    .orb-1 { width: 400px; height: 400px; background: #0070f3; top: -10%; left: -10%; animation-delay: 0s; }
+    .orb-2 { width: 500px; height: 500px; background: #7928ca; bottom: -20%; right: -10%; animation-delay: -3s; }
+    .orb-3 { width: 300px; height: 300px; background: #10b981; top: 40%; left: 60%; animation-delay: -6s; opacity: 0.4; }
+    @keyframes float { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(50px, 30px) scale(1.1); } 100% { transform: translate(-30px, 50px) scale(0.9); } }
+    body::before { content: ""; position: absolute; inset: 0; background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg=='); z-index: 1; opacity: 0.5; }
+    .login-wrapper { position: relative; z-index: 10; width: 100%; max-width: 420px; background: rgba(10, 10, 10, 0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 48px 40px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); transform: translateY(20px); animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+    .brand-logo { width: 64px; height: 64px; margin: 0 auto 24px; background: linear-gradient(135deg, #0070f3, #7928ca); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; box-shadow: 0 10px 30px rgba(0, 112, 243, 0.4); }
+    .brand-text { text-align: center; margin-bottom: 32px; }
+    .brand-text h1 { font-size: 28px; font-weight: 900; color: white; letter-spacing: -1px; margin-bottom: 4px; }
+    .brand-text h1 span { color: #0070f3; text-shadow: 0 0 20px rgba(0,112,243,0.5); }
+    .brand-text p { font-size: 12px; color: #a1a1aa; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; }
+    .error-msg { background: rgba(220, 0, 0, 0.1); color: #ff4d4f; padding: 16px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 24px; border: 1px solid rgba(220, 0, 0, 0.2); backdrop-filter: blur(10px); }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; font-size: 11px; font-weight: 800; color: #a1a1aa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; margin-left: 4px; }
+    .input-group input { width: 100%; padding: 16px 20px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); color: white; border-radius: 14px; font-size: 15px; outline: none; transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+    .input-group input:focus { border-color: #0070f3; background: rgba(0, 112, 243, 0.05); box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.15), inset 0 2px 4px rgba(0,0,0,0.5); }
+    .btn-submit { width: 100%; padding: 16px; background: linear-gradient(135deg, #0070f3, #0051b3); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(0, 112, 243, 0.4); display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(0, 112, 243, 0.6); }
+    .footer { position: absolute; bottom: 24px; z-index: 10; text-align: center; width: 100%; font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 600; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+  
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="login-wrapper">
+    <div class="brand-logo"><i class="fa-solid fa-scale-balanced"></i></div>
+    <div class="brand-text">
+      <h1>YMM <span>AI</span></h1>
+      <p>Secure Core System</p>
+    </div>
+
+    {% if hata %}
+    <div class="error-msg"><i class="fa-solid fa-triangle-exclamation mr-2"></i> {{ hata }}</div>
+    {% endif %}
+
+    <form action="/login" method="post">
+      <div class="input-group">
+        <label>Sistem Kimliği</label>
+        <input type="text" name="kullanici_adi" placeholder="Kullanıcı adı" required autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label>Güvenlik Anahtarı</label>
+        <input type="password" name="sifre" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit">Sisteme Giriş Yap <i class="fa-solid fa-arrow-right ml-1"></i></button>
+    </form>
+  </div>
+
+  <div class="footer">POWERED BY AI INTELLIGENCE</div>
+
+</body>
+</html>

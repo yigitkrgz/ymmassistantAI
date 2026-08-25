@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YMM AI | Müşteriler</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['"Inter"', 'sans-serif'], } } } }
+        if (localStorage.getItem('ky-theme') === 'light') { document.documentElement.classList.remove('dark') } else { document.documentElement.classList.add('dark') }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+        .glass-edge { box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans antialiased overflow-hidden flex h-screen">
+
+    <aside class="w-[280px] h-full flex-shrink-0 bg-white dark:bg-[#0f1115] border-r border-slate-200 dark:border-slate-800/60 flex flex-col justify-between z-20">
+        <div>
+            <div class="h-20 flex items-center justify-center px-6 border-b border-slate-200 dark:border-slate-800/60">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white mr-3"><i class="fa-solid fa-scale-balanced text-sm"></i></div>
+                <div class="flex flex-col"><span class="font-bold text-lg tracking-tight leading-none">YMM <span class="text-blue-500">AI</span></span></div>
+            </div>
+            <div class="p-4 space-y-1">
+                <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 mt-4 text-center">Sistem Menüsü</p>
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-layer-group w-4"></i> Dashboard</a>
+                <a href="/is-akisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-bars-progress w-4"></i> İş Akışı</a>
+                <a href="/takvim" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-regular fa-calendar-days w-4"></i> Ajanda</a>
+                <a href="/mukellef-havuzu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-semibold text-sm transition-all"><i class="fa-solid fa-users w-4 text-blue-500"></i> Müşteri Portföyü</a>
+                
+                {% if role == 'admin' %}
+                <a href="/kullanicilar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-user-tie w-4"></i> Personel Yönetimi</a>
+                <a href="/gecmis" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-box-archive w-4"></i> Rapor Arşivi</a>
+                <a href="/sablonlar" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 font-medium text-sm transition-all"><i class="fa-solid fa-file-word w-4 text-blue-500"></i> Şablon Yönetimi</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800/60">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <div class="flex flex-col"><span class="text-xs font-bold">{{ session.get('kullanici_adi', 'Kullanıcı') }}</span></div>
+                <button id="theme-toggle" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition-colors"><i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i></button>
+            </div>
+            <a href="/logout" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 text-xs font-bold transition-all"><i class="fa-solid fa-power-off"></i> Çıkış</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth pb-20">
+        <header class="sticky top-0 z-30 bg-[#fafafa]/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/60 h-20 px-8 flex items-center justify-center">
+            <div class="text-center">
+                <h1 class="text-xl font-bold tracking-tight">Müşteri Portföyü (CRM)</h1>
+                <p class="text-xs text-slate-500 mt-0.5 font-medium">Müşteri listesini yönetin ve sözleşme durumlarını takip edin.</p>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto space-y-6">
+            
+            {% if role == 'admin' %}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 text-center glass-edge">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Toplam</span>
+                    <h3 class="text-2xl font-black">{{ toplam }}</h3>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 text-center glass-edge">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Anlaşma Yapılan</span>
+                    <h3 class="text-2xl font-black text-emerald-500">{{ anlasilan }}</h3>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 text-center glass-edge">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Anlaşılmayan</span>
+                    <h3 class="text-2xl font-black text-red-500">{{ anlasilmayan }}</h3>
+                </div>
+                <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 text-center glass-edge">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Bekleyen</span>
+                    <h3 class="text-2xl font-black text-amber-500">{{ bekleyen }}</h3>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm glass-edge overflow-hidden">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-800/60 flex items-center justify-between">
+                    <input type="text" id="searchInput" placeholder="Firma, VD veya VKN ara..." onkeyup="filterTable()" class="w-64 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table id="mukellefTable" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-slate-800/60">
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Firma Ünvanı</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">V. Dairesi</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">VKN / T.C.</th>
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Adres & Tel</th>
+                                {% if role == 'admin' %}<th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">Durum</th>{% endif %}
+                                <th class="py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in mukellefler %}
+                            <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.01] border-b border-slate-100 dark:border-slate-800/40 last:border-0">
+                                <td class="py-3 px-4 text-sm font-bold truncate max-w-[200px]">{{ m[1] }}</td>
+                                <td class="py-3 px-4 text-xs text-slate-500">{{ m[2] }}</td>
+                                <td class="py-3 px-4 text-xs font-mono text-slate-500">{{ m[3] }}</td>
+                                <td class="py-3 px-4 text-[10px] text-slate-400 leading-tight">{{ m[5] if m[5] else '-' }}<br>{{ m[6] if m[6] else '-' }}</td>
+                                
+                                {% if role == 'admin' %}
+                                <td class="py-3 px-4 text-center">
+                                    <div class="inline-flex gap-1">
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/1" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==1 %}bg-emerald-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-500{% endif %}">✓</button></form>
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/2" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==2 %}bg-red-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500{% endif %}">✕</button></form>
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/0" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==0 %}bg-amber-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500{% endif %}">⏳</button></form>
+                                    </div>
+                                </td>
+                                {% endif %}
+
+                                <td class="py-3 px-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors"
+                                                data-id="{{ m[0] }}" data-unvan="{{ m[1] | e }}" data-vd="{{ m[2] | e }}" data-vn="{{ m[3] | e }}" data-adres="{{ m[5] if m[5] else '' }}" data-telefon="{{ m[6] if m[6] else '' }}" 
+                                                onclick="openEditModal(this)">Düzenle</button>
+                                        {% if role == 'admin' %}
+                                        <form action="/mukellef-sil/{{ m[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                                            <button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors">Sil</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="editModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[9999] hidden justify-center items-center p-4">
+        <div class="bg-white dark:bg-[#111318] p-8 rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 glass-edge">
+            <h3 class="text-lg font-bold mb-6 text-center">Müşteri Düzenle</h3>
+            <form id="editForm" method="post" class="space-y-4">
+                <input type="text" id="editUnvan" name="unvan" required placeholder="Firma Adı" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                <div class="flex gap-2">
+                    <input type="text" id="editVd" name="vergi_dairesi" required placeholder="V. Dairesi" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                    <input type="text" id="editVn" name="vergi_no" required placeholder="VKN" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                </div>
+                <input type="text" id="editAdres" name="adres" placeholder="Adres (Opsiyonel)" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                <input type="text" id="editTelefon" name="telefon" placeholder="Telefon (Opsiyonel)" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                
+                <div class="flex gap-3 pt-4">
+                    <button type="button" class="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-sm" onclick="document.getElementById('editModal').style.display='none'">İptal</button>
+                    <button type="submit" class="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl text-sm transition-colors">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('ky-theme', 'light'); } 
+            else { html.classList.add('dark'); localStorage.setItem('ky-theme', 'dark'); }
+        });
+
+        function filterTable() {
+            let input = document.getElementById("searchInput").value.toUpperCase();
+            let trs = document.getElementById("mukellefTable").getElementsByTagName("tr");
+            for (let i = 1; i < trs.length; i++) {
+                let tds = trs[i].getElementsByTagName("td");
+                let txtValue = "";
+                for (let j = 0; j < 3; j++) { if(tds[j]) txtValue += " " + tds[j].textContent; }
+                trs[i].style.display = txtValue.toUpperCase().indexOf(input) > -1 ? "" : "none";
+            }
+        }
+
+        function openEditModal(button) {
+            const data = button.dataset;
+            document.getElementById("editForm").action = "/mukellef-duzenle/" + data.id;
+            document.getElementById("editUnvan").value = data.unvan || "";
+            document.getElementById("editVd").value = data.vd || "";
+            document.getElementById("editVn").value = data.vn || "";
+            document.getElementById("editAdres").value = data.adres || "";
+            document.getElementById("editTelefon").value = data.telefon || "";
+            document.getElementById("editModal").style.display = "flex";
+        }
+    </script>
+</body>
+</html>
