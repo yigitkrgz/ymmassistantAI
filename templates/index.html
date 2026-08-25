@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>YMM AI | Denetim Portalı</title>
     <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
     
@@ -75,7 +76,7 @@
             <div class="flex items-center justify-between mb-4 px-2">
                 <div class="flex flex-col">
                     <span class="text-xs font-bold">{{ session.get('kullanici_adi', 'Kullanıcı Paneli') }}</span>
-                    <span class="text-[10px] text-slate-500 font-medium mt-0.5">{% if role == 'admin' %}🟢 Tam Yetki{% else %}👤 Personel{% endif %}</span>
+                    <span class="text-[10px] text-slate-500 font-medium mt-0.5">{% if role == 'admin' %}🟢 Tam Yetki{% elif role == 'guest' %}👁️ Demo / Salt Okunur{% else %}👤 Personel{% endif %}</span>
                 </div>
                 <button id="theme-toggle" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
                     <i class="fa-solid fa-moon dark:hidden text-xs"></i>
@@ -94,6 +95,8 @@
                 <p class="text-xs text-slate-500 mt-0.5 font-medium">Sistem durumu optimal. Hoş geldiniz.</p>
             </div>
         </header>
+
+        {% include "_guest_notice.html" %}
 
         <div class="p-8 max-w-[1600px] mx-auto space-y-8">
             
@@ -162,7 +165,6 @@
                                 </div>
                             </div>
 
-                            <!-- MANUEL RAPOR ADI VE ÖRNEK DOSYA YÜKLEME ALANI -->
                             <div id="manuel_rapor_div" class="hidden mt-2 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 p-5 rounded-2xl space-y-4">
                                 <div>
                                     <label class="block text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-2 text-center">Yeni Rapor Türü Adı</label>
@@ -230,6 +232,7 @@
                         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-user-plus text-blue-500"></i> Hızlı Müşteri Kaydı</h2>
                         
                         <form action="/mukellef-ekle" method="post" class="space-y-3">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                             <input type="text" name="unvan" placeholder="Firma Ünvanı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
                             <div class="flex gap-2">
                                 <input type="text" name="vergi_dairesi" placeholder="Vergi Dairesi" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
@@ -245,7 +248,8 @@
 
                     <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm glass-edge">
                         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-file-signature text-emerald-500"></i> Sözleşme Taslağı</h2>
-                        <form action="/teklif-olustur" method="post" target="_blank" class="space-y-3" onsubmit="this.querySelector('button').innerHTML = '<i class=\'fa-solid fa-circle-notch fa-spin\'></i>';">
+                        <form action="/teklif-olustur" method="post" target="_blank" class="space-y-3" onsubmit="this.querySelector('button').innerHTML = '<i class=\'fa-solid fa-circle-notch fa-spin\'>
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /></i>';">
                             <input type="text" name="teklif_firma" placeholder="Firma Adı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
                             <div class="flex gap-2">
                                 <input type="text" name="teklif_ciro" placeholder="Ciro" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none dark:text-white text-center" />
@@ -261,6 +265,7 @@
                         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 justify-center"><i class="fa-solid fa-sliders text-blue-500"></i> Sistem & Veritabanı</h2>
                         
                         <form action="/ayarlari-kaydet" method="post" class="space-y-3 mb-6">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                             <input type="text" name="ymm_adi" value="{{ ayarlar[0] }}" placeholder="YMM Adı" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
                             <input type="text" name="ymm_oda" value="{{ ayarlar[1] }}" placeholder="Oda" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
                             <div class="flex gap-2">
@@ -269,10 +274,10 @@
                             </div>
                             <input type="text" name="ymm_adres" value="{{ ayarlar[4] }}" placeholder="Adres" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
                             <input type="text" name="ymm_tel" value="{{ ayarlar[5] }}" placeholder="Telefon" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
-                            <input type="password" name="api_key" value="{{ ayarlar[6] }}" placeholder="API Key" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white text-center" />
+                            <input type="text" disabled value="API KORUMASI AKTİF (DEMO MOD)" title="Güvenlik nedeniyle dışarıdan API girişi kapatılmıştır." class="w-full bg-slate-200 dark:bg-[#1a1a1a] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-slate-500 dark:text-slate-500 text-center cursor-not-allowed" />
                             <div class="flex gap-2 mt-2 pt-3 border-t border-slate-200 dark:border-slate-800/60">
                                 <input type="text" name="admin_user" value="{{ ayarlar[7] }}" placeholder="Admin Kullanıcı" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-red-500 outline-none dark:text-white text-center" />
-                                <input type="password" name="admin_pass" value="{{ ayarlar[8] }}" placeholder="Admin Şifre" required class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-red-500 outline-none dark:text-white text-center" />
+                                <input type="password" name="admin_pass" value="" placeholder="Yeni şifre (boş = değiştirme)" autocomplete="new-password" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-red-500 outline-none dark:text-white text-center" />
                             </div>
                             <button type="submit" class="w-full py-2 bg-slate-100 dark:bg-white/5 hover:bg-blue-500 dark:hover:bg-blue-500 text-slate-700 dark:text-slate-300 hover:text-white font-bold rounded-lg transition-colors text-xs border border-slate-200 dark:border-white/10 hover:border-transparent mt-2">Ayarları Kaydet</button>
                         </form>
@@ -284,6 +289,7 @@
                                     <button type="submit" class="w-full py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 rounded-lg text-[10px] font-bold hover:bg-emerald-500 hover:text-white transition-colors"><i class="fa-solid fa-download"></i> Yedekle</button>
                                 </form>
                                 <form action="/sistem-temizle" method="post" class="w-1/2" onsubmit="return confirm('Tüm arşiv silinecektir. Emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                                     <button type="submit" class="w-full py-2 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-lg text-[10px] font-bold hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash"></i> Temizle</button>
                                 </form>
                             </div>
@@ -296,6 +302,7 @@
                                     <div class="flex gap-1">
                                         <a href="/yedek-indir/{{ y }}" class="w-6 h-6 rounded flex items-center justify-center bg-blue-50 dark:bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white transition-colors"><i class="fa-solid fa-download text-[10px]"></i></a>
                                         <form action="/geri-yukle/{{ y }}" method="post" style="margin:0;" onsubmit="return confirm('Sistem bu yedeğe dönecek. Emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                                             <button type="submit" class="w-6 h-6 rounded flex items-center justify-center bg-amber-50 dark:bg-amber-500/10 text-amber-500 hover:bg-amber-500 hover:text-white transition-colors"><i class="fa-solid fa-rotate-left text-[10px]"></i></button>
                                         </form>
                                     </div>
@@ -363,6 +370,16 @@
     </div>
 
     <script>
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char]));
+        }
+
         document.getElementById('theme-toggle').addEventListener('click', function() {
             const html = document.documentElement;
             if (html.classList.contains('dark')) {
@@ -434,7 +451,7 @@
 
         fileInput.addEventListener("change", function () { 
             if (this.files.length > 0) {
-                fileList.innerHTML = Array.from(this.files).map(f => `<div style="display: flex; justify-content: center; align-items: center;"><i class="fa-solid fa-check" style="color: var(--success); margin-right:6px;"></i> ${f.name}</div>`).join("");
+                fileList.innerHTML = Array.from(this.files).map(f => `<div style="display: flex; justify-content: center; align-items: center;"><i class="fa-solid fa-check" style="color: var(--success); margin-right:6px;"></i> ${escapeHtml(f.name)}</div>`).join("");
                 fileList.style.display = "block"; 
                 document.getElementById("upload-main-text").innerText = `${this.files.length} Dosya Seçildi`; 
                 uploadZone.style.borderColor = "var(--primary)";
@@ -446,22 +463,22 @@
                     document.getElementById("mizan-preview-card").style.display = "block";
                     document.getElementById("mizan-stats").innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> İşleniyor...";
                     let fd = new FormData(); fd.append("file", excelFile);
-                    fetch("/api/mizan-analiz", { method: "POST", body: fd }).then(r => r.json()).then(data => {
-                        if(data.error) { document.getElementById("mizan-stats").innerHTML = `<span style="color: var(--danger);">${data.error}</span>`; } 
+                    fetch("/api/mizan-analiz", { method: "POST", body: fd, headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "" } }).then(r => r.json()).then(data => {
+                        if(data.error) { document.getElementById("mizan-stats").innerHTML = `<span style="color: var(--danger);">${escapeHtml(data.error)}</span>`; } 
                         else {
                             let cColor = data.durum.includes("Kusursuz") ? "var(--success)" : "var(--warning)";
                             document.getElementById("mizan-stats").innerHTML = `
                                 <div style="display:flex; justify-content:space-between; margin-bottom:8px; gap: 8px;">
                                     <div style="background:var(--bg-base); padding:8px; border-radius:6px; width:50%; border:1px solid var(--border-soft);">
                                         <span style="display:block; font-size:9px; text-transform:uppercase; color:var(--text-faint);">Borç Toplamı</span>
-                                        <span style="font-weight:700; color:var(--text-main);">${data.borc}</span>
+                                        <span style="font-weight:700; color:var(--text-main);">${escapeHtml(data.borc)}</span>
                                     </div>
                                     <div style="background:var(--bg-base); padding:8px; border-radius:6px; width:50%; border:1px solid var(--border-soft);">
                                         <span style="display:block; font-size:9px; text-transform:uppercase; color:var(--text-faint);">Alacak Toplamı</span>
-                                        <span style="font-weight:700; color:var(--text-main);">${data.alacak}</span>
+                                        <span style="font-weight:700; color:var(--text-main);">${escapeHtml(data.alacak)}</span>
                                     </div>
                                 </div>
-                                <div style="color: ${cColor}; font-weight:700; padding-top:4px;">${data.durum}</div>`;
+                                <div style="color: ${cColor}; font-weight:700; padding-top:4px;">${escapeHtml(data.durum)}</div>`;
                         }
                     }).catch(() => { document.getElementById("mizan-stats").innerHTML = `<span style="color: var(--danger);">Dosya okuma hatası.</span>`; });
                 } else { document.getElementById("mizan-preview-card").style.display = "none"; }
@@ -496,7 +513,7 @@
             setTimeout(() => { s1.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300'; s1.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>Evraklar Başarıyla Okundu</span>'; s2.className = 'flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300'; s2.innerHTML = '<i class="fa-solid fa-chevron-right text-[10px]"></i><span>Mevzuat Yorumlanıyor...</span>'; pBar.style.width = '55%'; }, 2000);
             setTimeout(() => { if(pBar.style.width !== '100%') { s2.className = 'flex items-center justify-center gap-3 text-sm font-bold text-emerald-500 transition-all duration-300'; s2.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>Analiz Tamamlandı</span>'; s3.className = 'flex items-center justify-center gap-3 text-sm font-bold text-blue-500 transition-all duration-300'; s3.innerHTML = '<i class="fa-solid fa-chevron-right text-[10px]"></i><span>Resmi Rapor Yazılıyor...</span>'; pBar.style.width = '85%'; } }, 9000);
 
-            fetch("/rapor-olustur", { method: "POST", body: new FormData(form) }).then(r => { if (!r.ok) throw new Error(); return r.blob(); })
+            fetch("/rapor-olustur", { method: "POST", body: new FormData(form), headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "" } }).then(r => { if (!r.ok) throw new Error(); return r.blob(); })
             .then(b => {
                 let raporTuru = form.querySelector('select[name="rapor_turu"]').value;
                 let kisaAd = {"1": "NAKDI_SERMAYE", "2": "GAYRIMENKUL", "3": "KV_TASDIK", "4": "TAM_TASDIK"}[raporTuru] || "RAPOR";
@@ -545,9 +562,9 @@
             box.style.display = "block"; box.innerHTML = "<span style='color: var(--text-faint);'><i class='fa-solid fa-circle-notch fa-spin' style='margin-right: 8px;'></i>Belgeleriniz taranıyor...</span>";
             
             const fd = new FormData(); fd.append("soru", q); for(let i=0; i<f.length; i++) fd.append("dosyalar", f[i]);
-            fetch("/belgeye-sor", { method: "POST", body: fd }).then(r => { if(!r.ok) throw new Error(); return r.text(); })
+            fetch("/belgeye-sor", { method: "POST", body: fd, headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "" } }).then(r => { if(!r.ok) throw new Error(); return r.text(); })
             .then(t => { 
-                box.innerHTML = `<strong style="color: var(--primary); display:flex; align-items: center; gap: 8px; margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Yapay Zeka Yanıtı:</strong>${t.replace(/\n/g, '<br>')}`; 
+                box.innerHTML = `<strong style="color: var(--primary); display:flex; align-items: center; gap: 8px; margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Yapay Zeka Yanıtı:</strong>${escapeHtml(t).replace(/\n/g, '<br>')}`; 
                 btn.innerHTML = '<i class="fa-solid fa-arrow-right" style="margin-right: 6px;"></i> Sorgula'; btn.disabled = false; 
             })
             .catch(() => { 

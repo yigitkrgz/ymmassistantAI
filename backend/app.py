@@ -6,7 +6,7 @@ from datetime import datetime
 import traceback
 
 import pandas as pd
-import fitz
+import pymupdf as fitz
 from google import genai
 from google.genai import types
 from docx import Document

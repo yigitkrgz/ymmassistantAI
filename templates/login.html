@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>YMM Asistanı | Sisteme Giriş</title>
   <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +54,7 @@
     {% endif %}
 
     <form action="/login" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
       <div class="input-group">
         <label>Sistem Kimliği</label>
         <input type="text" name="kullanici_adi" placeholder="Kullanıcı adı" required autocomplete="off">

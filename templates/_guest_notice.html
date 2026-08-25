@@ -1,0 +1,39 @@
+{% if role == 'guest' %}
+<div class="mx-4 md:mx-8 mt-4 rounded-xl border border-amber-300/60 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-center">
+    <p class="text-xs font-bold text-amber-700 dark:text-amber-300">
+        <i class="fa-solid fa-eye mr-1"></i> Demo modu: Bu hesap salt okunurdur. Gerçek mükellef verileri, sistem ayarları ve AI işlemleri kapalıdır.
+    </p>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('form').forEach(function (form) {
+            const method = (form.getAttribute('method') || 'get').toLowerCase();
+            const mutating = method !== 'get' || form.id === 'ymm-form';
+            if (!mutating) return;
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                alert('Demo hesabı salt okunurdur. Bu işlem devre dışı.');
+            });
+
+            form.querySelectorAll('input, textarea, select, button[type="submit"]').forEach(function (element) {
+                element.disabled = true;
+                element.title = 'Demo hesabında bu işlem kapalıdır.';
+            });
+        });
+
+        const chatButton = document.getElementById('chat-submit-btn');
+        if (chatButton) {
+            chatButton.disabled = true;
+            chatButton.title = 'Demo hesabında AI işlemleri kapalıdır.';
+        }
+
+        const aiChat = document.getElementById('ai-chat-root');
+        if (aiChat) {
+            aiChat.style.pointerEvents = 'none';
+            aiChat.style.opacity = '0.55';
+            aiChat.title = 'Demo hesabında AI işlemleri kapalıdır.';
+        }
+    });
+</script>
+{% endif %}

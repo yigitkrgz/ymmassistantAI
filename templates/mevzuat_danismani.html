@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>YMM AI | Mevzuat Asistanı</title>
     <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,6 +61,8 @@
         <header class="h-16 border-b border-slate-200 dark:border-slate-800/60 flex items-center justify-center bg-white/50 dark:bg-[#111318]/50 backdrop-blur-md">
             <h1 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-sparkles text-blue-500"></i> YZ Mevzuat Tarayıcısı</h1>
         </header>
+
+        {% include "_guest_notice.html" %}
 
         <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 pb-20" id="chatBox">
             <div class="flex items-start gap-4 animate-[fadeIn_0.3s_ease] mb-4">

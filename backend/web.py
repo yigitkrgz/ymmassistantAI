@@ -5,9 +5,12 @@ import sqlite3
 import threading
 import time
 import smtplib
+import secrets
+import hmac
 from datetime import datetime, timedelta
 from flask import Flask, render_template, request, send_file, redirect, url_for, session
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
 from ymm_motor import rapor_olustur, belge_sorgula, genel_mevzuat_sor, teklif_sozlesme_hazirla
@@ -16,8 +19,47 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
-app.secret_key = "ymm_super_gizli_anahtar"
-MASTER_PASS = "admin123"
+
+def _env_bool(ad, varsayilan=False):
+    deger = os.getenv(ad)
+    if deger is None:
+        return varsayilan
+    return deger.strip().lower() in {"1", "true", "yes", "on"}
+
+
+FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "").strip()
+if (
+    not FLASK_SECRET_KEY
+    or FLASK_SECRET_KEY.startswith("CHANGE_ME")
+    or len(FLASK_SECRET_KEY) < 32
+):
+    raise RuntimeError(
+        "FLASK_SECRET_KEY eksik veya güvensiz. .env.example dosyasını .env olarak "
+        "kopyalayıp en az 32 karakterlik güçlü ve rastgele bir değer belirleyin."
+    )
+
+app.secret_key = FLASK_SECRET_KEY
+app.config.update(
+    SESSION_COOKIE_SECURE=_env_bool("COOKIE_SECURE", False),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=int(os.getenv("MAX_UPLOAD_MB", "50")) * 1024 * 1024,
+)
+
+FRAME_ANCESTORS = os.getenv(
+    "FRAME_ANCESTORS",
+    "'self' https://ykrgz.dev https://www.ykrgz.dev",
+).strip()
+
+@app.after_request
+def guvenlik_basliklari(response):
+    # YMM paneli yalnızca izin verilen origin'lerde iframe olarak çalışabilir.
+    response.headers.pop("X-Frame-Options", None)
+    response.headers["Content-Security-Policy"] = f"frame-ancestors {FRAME_ANCESTORS}"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
 
 UPLOAD_BASE_FOLDER = os.path.join(BASE_DIR, "uploads")
 OUTPUTS_FOLDER = os.path.join(BASE_DIR, "outputs")
@@ -30,11 +72,44 @@ os.makedirs(OUTPUTS_FOLDER, exist_ok=True)
 os.makedirs(BACKUPS_FOLDER, exist_ok=True)
 os.makedirs(SAMPLE_REPORTS_DIR, exist_ok=True)
 
+def guest_mi():
+    return session.get("role") == "guest"
+
+def _sifre_hashli_mi(deger):
+    if not deger:
+        return False
+    return deger.startswith(("scrypt:", "pbkdf2:"))
+
+def _rol_temizle(rol):
+    return rol if rol in {"staff", "guest"} else "staff"
+
+
+def csrf_token():
+    token = session.get("_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
 @app.before_request
 def guvenlik_kontrolu():
-    izinli_yollar = ["login", "static"]
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        beklenen = session.get("_csrf_token", "")
+        gelen = request.form.get("_csrf_token", "") or request.headers.get("X-CSRF-Token", "")
+        if not beklenen or not gelen or not hmac.compare_digest(beklenen, gelen):
+            return "Geçersiz veya eksik CSRF token.", 400
+
+    izinli_yollar = {"login", "static"}
     if request.endpoint not in izinli_yollar and "role" not in session:
         return redirect(url_for("login"))
+
+    # Portfolyoda paylaşılan demo hesabı yalnızca görüntüleme yapabilir.
+    if guest_mi() and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        return "Demo hesabı salt okunurdur; bu işlem kapalıdır.", 403
 
 def log_islem(kullanici, islem, detay):
     try:
@@ -115,17 +190,18 @@ def init_db():
     c.execute('''CREATE TABLE IF NOT EXISTS takvim (id INTEGER PRIMARY KEY AUTOINCREMENT, mukellef_id INTEGER, baslik TEXT, tarih_saat TEXT, aciklama TEXT, mail_atildi INTEGER DEFAULT 0)''')
     c.execute('''CREATE TABLE IF NOT EXISTS mail_ayarlari (id INTEGER PRIMARY KEY, gonderici_mail TEXT, gonderici_sifre TEXT, hedef_mail TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS sistem_loglari (id INTEGER PRIMARY KEY AUTOINCREMENT, tarih TEXT, kullanici TEXT, islem TEXT, detay TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS kullanicilar (id INTEGER PRIMARY KEY AUTOINCREMENT, isim TEXT, kullanici_adi TEXT, sifre TEXT)''')
+    c.execute("""CREATE TABLE IF NOT EXISTS kullanicilar (id INTEGER PRIMARY KEY AUTOINCREMENT, isim TEXT, kullanici_adi TEXT, sifre TEXT, role TEXT DEFAULT 'staff')""")
 
     sutunlar = [
         ("mukellefler", "anlasma_durumu", "INTEGER DEFAULT 0"),
         ("mukellefler", "adres", "TEXT"),
         ("mukellefler", "telefon", "TEXT"),
-        ("ayarlar", "admin_user", "TEXT DEFAULT 'admin'"),
-        ("ayarlar", "admin_pass", "TEXT DEFAULT 'admin123'"),
+        ("ayarlar", "admin_user", "TEXT"),
+        ("ayarlar", "admin_pass", "TEXT"),
         ("takvim", "firma_adi", "TEXT"),
         ("raporlar", "yildizli", "INTEGER DEFAULT 0"),
-        ("raporlar", "durum", "TEXT DEFAULT 'Taslak'")
+        ("raporlar", "durum", "TEXT DEFAULT 'Taslak'"),
+        ("kullanicilar", "role", "TEXT DEFAULT 'staff'")
     ]
     for tablo, sutun, tur in sutunlar:
         try:
@@ -133,10 +209,70 @@ def init_db():
         except sqlite3.OperationalError:
             pass
 
-    c.execute("SELECT COUNT(*) FROM ayarlar")
-    if c.fetchone()[0] == 0:
-        c.execute("INSERT INTO ayarlar (id, ymm_adi, admin_user, admin_pass) VALUES (1, 'Yönetici', 'admin', ?)", (MASTER_PASS,))
-        
+    c.execute("SELECT id, admin_user, admin_pass FROM ayarlar WHERE id=1")
+    admin_kaydi = c.fetchone()
+
+    # İlk kurulumda admin bilgileri yalnızca .env üzerinden alınır.
+    if not admin_kaydi:
+        ilk_admin_user = os.getenv("INITIAL_ADMIN_USER", "").strip()
+        ilk_admin_sifresi = os.getenv("INITIAL_ADMIN_PASSWORD", "")
+        if (
+            not ilk_admin_user
+            or ilk_admin_user.startswith("CHANGE_ME")
+            or not ilk_admin_sifresi
+            or ilk_admin_sifresi.startswith("CHANGE_ME")
+            or len(ilk_admin_sifresi) < 8
+        ):
+            conn.close()
+            raise RuntimeError(
+                "İlk kurulum için gerçek bir INITIAL_ADMIN_USER ve en az 8 karakterlik "
+                "INITIAL_ADMIN_PASSWORD .env dosyasında tanımlı olmalıdır."
+            )
+        c.execute(
+            "INSERT INTO ayarlar (id, ymm_adi, admin_user, admin_pass) VALUES (1, 'Yönetici', ?, ?)",
+            (ilk_admin_user, generate_password_hash(ilk_admin_sifresi)),
+        )
+    elif not (admin_kaydi[1] or "").strip() or not (admin_kaydi[2] or "").strip():
+        # Çok eski/eksik veritabanlarında boş admin alanlarını güvenli şekilde tamamla.
+        ilk_admin_user = os.getenv("INITIAL_ADMIN_USER", "").strip()
+        ilk_admin_sifresi = os.getenv("INITIAL_ADMIN_PASSWORD", "")
+        if (
+            not ilk_admin_user
+            or ilk_admin_user.startswith("CHANGE_ME")
+            or not ilk_admin_sifresi
+            or ilk_admin_sifresi.startswith("CHANGE_ME")
+            or len(ilk_admin_sifresi) < 8
+        ):
+            conn.close()
+            raise RuntimeError(
+                "Mevcut veritabanındaki admin bilgileri eksik. Geçici olarak gerçek bir "
+                "INITIAL_ADMIN_USER ve en az 8 karakterlik INITIAL_ADMIN_PASSWORD tanımlayın."
+            )
+        c.execute(
+            "UPDATE ayarlar SET admin_user=?, admin_pass=? WHERE id=1",
+            (ilk_admin_user, generate_password_hash(ilk_admin_sifresi)),
+        )
+
+    # Eski düz-metin şifreleri ilk açılışta otomatik olarak hash'e çevir.
+    c.execute("SELECT admin_pass FROM ayarlar WHERE id=1")
+    admin_satiri = c.fetchone()
+    if admin_satiri and admin_satiri[0] and not _sifre_hashli_mi(admin_satiri[0]):
+        c.execute(
+            "UPDATE ayarlar SET admin_pass=? WHERE id=1",
+            (generate_password_hash(admin_satiri[0]),)
+        )
+
+    c.execute("SELECT id, sifre FROM kullanicilar")
+    for kullanici_id, mevcut_sifre in c.fetchall():
+        if mevcut_sifre and not _sifre_hashli_mi(mevcut_sifre):
+            c.execute(
+                "UPDATE kullanicilar SET sifre=? WHERE id=?",
+                (generate_password_hash(mevcut_sifre), kullanici_id)
+            )
+
+    # Mevcut portfolyo demo hesabını otomatik olarak salt-okunur role geçir.
+    c.execute("UPDATE kullanicilar SET role='guest' WHERE lower(kullanici_adi)='misafir'")
+
     c.execute("SELECT COUNT(*) FROM mail_ayarlari")
     if c.fetchone()[0] == 0:
         c.execute("INSERT INTO mail_ayarlari VALUES (1, '', '', '')")
@@ -156,25 +292,37 @@ def login():
         c = conn.cursor()
         c.execute("SELECT admin_user, admin_pass, ymm_adi FROM ayarlar WHERE id=1")
         kayit = c.fetchone()
-        db_user = kayit[0] if kayit else "admin"
-        db_pass = kayit[1] if kayit else MASTER_PASS
+        db_user = kayit[0] if kayit else ""
+        db_pass_hash = kayit[1] if kayit else ""
         ymm_adi = kayit[2] if kayit and kayit[2] else "Yönetici"
 
-        if (kadi == db_user and sifre == db_pass) or (kadi == "admin" and sifre == MASTER_PASS):
+        normal_admin = bool(
+            kadi == db_user
+            and db_pass_hash
+            and check_password_hash(db_pass_hash, sifre or "")
+        )
+        if normal_admin:
+            session.clear()
             session["role"] = "admin"
             session["kullanici_adi"] = f"{ymm_adi} (Yönetici)"
             log_islem(session["kullanici_adi"], "Sisteme Giriş", "Yönetici yetkisiyle oturum açıldı.")
             conn.close()
             return redirect(url_for("ana_sayfa"))
-        
-        c.execute("SELECT id, isim FROM kullanicilar WHERE kullanici_adi=? AND sifre=?", (kadi, sifre))
+
+        c.execute(
+            "SELECT id, isim, sifre, role FROM kullanicilar WHERE kullanici_adi=?",
+            (kadi,)
+        )
         personel = c.fetchone()
         conn.close()
 
-        if personel:
-            session["role"] = "staff"
+        if personel and check_password_hash(personel[2], sifre or ""):
+            rol = _rol_temizle(personel[3])
+            session.clear()
+            session["role"] = rol
             session["kullanici_adi"] = personel[1]
-            log_islem(session["kullanici_adi"], "Sisteme Giriş", "Çalışan yetkisiyle oturum açıldı.")
+            if rol != "guest":
+                log_islem(session["kullanici_adi"], "Sisteme Giriş", "Çalışan yetkisiyle oturum açıldı.")
             return redirect(url_for("ana_sayfa"))
 
         return render_template("login.html", hata="Hatalı kullanıcı adı veya şifre!")
@@ -183,72 +331,91 @@ def login():
 @app.route("/logout")
 def logout():
     isim = session.get("kullanici_adi", "Bilinmeyen")
-    log_islem(isim, "Çıkış İşlemi", "Sistemden güvenli çıkış yapıldı.")
+    if not guest_mi():
+        log_islem(isim, "Çıkış İşlemi", "Sistemden güvenli çıkış yapıldı.")
     session.clear()
     return redirect(url_for("login"))
 
 @app.route("/")
 def ana_sayfa():
     if "role" not in session: return redirect(url_for("login"))
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    c.execute("SELECT id, unvan, vergi_dairesi, vergi_no, anlasma_durumu, adres, telefon FROM mukellefler ORDER BY unvan ASC")
-    mukellefler = c.fetchall()
-    c.execute("SELECT ymm_adi, ymm_oda, ymm_sicil, ymm_muhur, ymm_adres, ymm_tel, api_key, admin_user, admin_pass FROM ayarlar WHERE id=1")
-    ayarlar = c.fetchone()
-    c.execute("SELECT durum, COUNT(*) FROM raporlar GROUP BY durum")
-    durum_sayilari = dict(c.fetchall())
-    c.execute("SELECT tarih FROM raporlar")
-    tarihler = c.fetchall()
-    aylik_veriler = [0] * 12
-    for t in tarihler:
-        if t[0]:
-            try: aylik_veriler[int(t[0].split('.')[1])-1] += 1
-            except: pass
-    c.execute("SELECT rapor_turu, COUNT(*) FROM raporlar GROUP BY rapor_turu")
-    turler = c.fetchall()
-    tur_isimleri = [t[0].split(' (')[0] for t in turler]
-    tur_sayilari = [t[1] for t in turler]
-    c.execute("SELECT COUNT(*) FROM raporlar")
-    ist_rapor = c.fetchone()[0]
-    c.execute("SELECT COUNT(*) FROM takvim WHERE tarih_saat >= ?", (datetime.now().strftime("%Y-%m-%dT%H:%M"),))
-    ist_toplanti = c.fetchone()[0]
-    c.execute("SELECT tarih, kullanici, islem, detay FROM sistem_loglari ORDER BY id DESC LIMIT 15")
-    sistem_loglari = c.fetchall()
-    conn.close()
-    
-    sablonlar = [f for f in os.listdir(SAMPLE_REPORTS_DIR) if f.endswith('.docx')] if os.path.exists(SAMPLE_REPORTS_DIR) else []
-    mevcut_yedekler = sorted([f for f in os.listdir(BACKUPS_FOLDER) if f.endswith('.db')], key=lambda x: os.path.getmtime(os.path.join(BACKUPS_FOLDER, x)), reverse=True) if os.path.exists(BACKUPS_FOLDER) else []
+    if guest_mi():
+        # Demo hesabına gerçek mükellef/rapor/log/ayar verisi asla gösterilmez.
+        mukellefler = []
+        ayarlar = ("Demo", "", "", "", "", "", "", "")
+        durum_sayilari = {}
+        aylik_veriler = [0] * 12
+        tur_isimleri = []
+        tur_sayilari = []
+        ist_rapor = 0
+        ist_toplanti = 0
+        sistem_loglari = []
+        sablonlar = []
+        mevcut_yedekler = []
+    else:
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("SELECT id, unvan, vergi_dairesi, vergi_no, anlasma_durumu, adres, telefon FROM mukellefler ORDER BY unvan ASC")
+        mukellefler = c.fetchall()
+        c.execute("SELECT ymm_adi, ymm_oda, ymm_sicil, ymm_muhur, ymm_adres, ymm_tel, admin_user FROM ayarlar WHERE id=1")
+        ayar_satiri = c.fetchone() or ("", "", "", "", "", "", "")
+        # API anahtarı template context'ine hiç gönderilmez.
+        ayarlar = (*ayar_satiri[:6], "", ayar_satiri[6])
+        c.execute("SELECT durum, COUNT(*) FROM raporlar GROUP BY durum")
+        durum_sayilari = dict(c.fetchall())
+        c.execute("SELECT tarih FROM raporlar")
+        tarihler = c.fetchall()
+        aylik_veriler = [0] * 12
+        for t in tarihler:
+            if t[0]:
+                try: aylik_veriler[int(t[0].split('.')[1])-1] += 1
+                except: pass
+        c.execute("SELECT rapor_turu, COUNT(*) FROM raporlar GROUP BY rapor_turu")
+        turler = c.fetchall()
+        tur_isimleri = [t[0].split(' (')[0] for t in turler]
+        tur_sayilari = [t[1] for t in turler]
+        c.execute("SELECT COUNT(*) FROM raporlar")
+        ist_rapor = c.fetchone()[0]
+        c.execute("SELECT COUNT(*) FROM takvim WHERE tarih_saat >= ?", (datetime.now().strftime("%Y-%m-%dT%H:%M"),))
+        ist_toplanti = c.fetchone()[0]
+        c.execute("SELECT tarih, kullanici, islem, detay FROM sistem_loglari ORDER BY id DESC LIMIT 15")
+        sistem_loglari = c.fetchall()
+        conn.close()
+
+        sablonlar = [f for f in os.listdir(SAMPLE_REPORTS_DIR) if f.endswith('.docx')] if os.path.exists(SAMPLE_REPORTS_DIR) else []
+        mevcut_yedekler = sorted([f for f in os.listdir(BACKUPS_FOLDER) if f.endswith('.db')], key=lambda x: os.path.getmtime(os.path.join(BACKUPS_FOLDER, x)), reverse=True) if os.path.exists(BACKUPS_FOLDER) else []
         
     return render_template("index.html", mukellefler=mukellefler, ayarlar=ayarlar, role=session["role"], ist_muk=len(mukellefler), anlasilan=sum(1 for m in mukellefler if m[4] == 1), ist_rap=ist_rapor, ist_top=ist_toplanti, mevcut_yedekler=mevcut_yedekler, sablonlar=sablonlar, is_taslak=durum_sayilari.get('Taslak', 0), is_onay=durum_sayilari.get('Onay Bekliyor', 0), is_vergi=durum_sayilari.get('Vergi Dairesinde', 0), is_tamam=durum_sayilari.get('Tamamlandı', 0), aylik_veriler=aylik_veriler, tur_isimleri=tur_isimleri, tur_sayilari=tur_sayilari, sistem_loglari=sistem_loglari)
 
-
-# ==========================================
-# İŞ AKIŞI VE DİĞER SAYFALAR
-# ==========================================
 @app.route("/is-akisi")
 def is_akisi():
     if "role" not in session: return redirect(url_for("login"))
-    conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("SELECT id, firma, donem, rapor_turu, tarih, durum FROM raporlar ORDER BY id DESC")
-    r = c.fetchall()
-    conn.close()
+    if guest_mi():
+        r = []
+    else:
+        conn = sqlite3.connect(DB_PATH); c = conn.cursor()
+        c.execute("SELECT id, firma, donem, rapor_turu, tarih, durum FROM raporlar ORDER BY id DESC")
+        r = c.fetchall()
+        conn.close()
     return render_template("is_akisi.html", role=session["role"], taslak=[x for x in r if x[5]=='Taslak' or not x[5]], onay_bekleyen=[x for x in r if x[5]=='Onay Bekliyor'], islemde=[x for x in r if x[5]=='Vergi Dairesinde'], tamamlandi=[x for x in r if x[5]=='Tamamlandı'])
 
 @app.route("/mukellef-havuzu")
 def mukellef_havuzu():
     if "role" not in session: return redirect(url_for("login"))
-    conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("SELECT id, unvan, vergi_dairesi, vergi_no, anlasma_durumu, adres, telefon FROM mukellefler ORDER BY unvan ASC")
-    mukellefler = c.fetchall()
-    conn.close()
+    if guest_mi():
+        mukellefler = []
+    else:
+        conn = sqlite3.connect(DB_PATH); c = conn.cursor()
+        c.execute("SELECT id, unvan, vergi_dairesi, vergi_no, anlasma_durumu, adres, telefon FROM mukellefler ORDER BY unvan ASC")
+        mukellefler = c.fetchall()
+        conn.close()
     return render_template("mukellef_havuzu.html", mukellefler=mukellefler, toplam=len(mukellefler), anlasilan=sum(1 for m in mukellefler if m[4]==1), anlasilmayan=sum(1 for m in mukellefler if m[4]==2), bekleyen=sum(1 for m in mukellefler if m[4]==0), role=session["role"])
 
 @app.route("/kullanicilar")
 def kullanici_yonetimi():
     if session.get("role") != "admin": return redirect(url_for("ana_sayfa"))
     conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("SELECT id, isim, kullanici_adi, sifre FROM kullanicilar ORDER BY id DESC")
+    c.execute("SELECT id, isim, kullanici_adi, role FROM kullanicilar ORDER BY id DESC")
     kullanicilar = c.fetchall()
     conn.close()
     return render_template("kullanicilar.html", role=session["role"], kullanicilar=kullanicilar)
@@ -288,8 +455,27 @@ def sablon_indir(dosya_adi):
 @app.route("/kullanici-ekle", methods=["POST"])
 def kullanici_ekle():
     if session.get("role") != "admin": return redirect(url_for("ana_sayfa"))
+
+    isim = (request.form.get("isim") or "").strip()
+    kullanici_adi = (request.form.get("kullanici_adi") or "").strip()
+    sifre = request.form.get("sifre") or ""
+    rol = _rol_temizle(request.form.get("role"))
+
+    if not isim or not kullanici_adi or not sifre:
+        return "İsim, kullanıcı adı ve şifre zorunludur.", 400
+    if len(sifre) < 8:
+        return "Şifre en az 8 karakter olmalıdır.", 400
+
     conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("INSERT INTO kullanicilar (isim, kullanici_adi, sifre) VALUES (?, ?, ?)", (request.form.get("isim"), request.form.get("kullanici_adi"), request.form.get("sifre")))
+    c.execute("SELECT 1 FROM kullanicilar WHERE lower(kullanici_adi)=lower(?)", (kullanici_adi,))
+    if c.fetchone():
+        conn.close()
+        return "Bu kullanıcı adı zaten kullanılıyor.", 409
+
+    c.execute(
+        "INSERT INTO kullanicilar (isim, kullanici_adi, sifre, role) VALUES (?, ?, ?, ?)",
+        (isim, kullanici_adi, generate_password_hash(sifre), rol)
+    )
     conn.commit(); conn.close()
     return redirect(url_for("kullanici_yonetimi"))
 
@@ -305,7 +491,21 @@ def kullanici_sil(id):
 def kullanici_duzenle(id):
     if session.get("role") != "admin": return redirect(url_for("ana_sayfa"))
     conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("UPDATE kullanicilar SET isim=?, kullanici_adi=?, sifre=? WHERE id=?", (request.form.get("isim"), request.form.get("kullanici_adi"), request.form.get("sifre"), id))
+    rol = _rol_temizle(request.form.get("role"))
+    yeni_sifre = request.form.get("sifre") or ""
+    if yeni_sifre and len(yeni_sifre) < 8:
+        conn.close()
+        return "Yeni şifre en az 8 karakter olmalıdır.", 400
+    if yeni_sifre:
+        c.execute(
+            "UPDATE kullanicilar SET isim=?, kullanici_adi=?, sifre=?, role=? WHERE id=?",
+            (request.form.get("isim"), request.form.get("kullanici_adi"), generate_password_hash(yeni_sifre), rol, id)
+        )
+    else:
+        c.execute(
+            "UPDATE kullanicilar SET isim=?, kullanici_adi=?, role=? WHERE id=?",
+            (request.form.get("isim"), request.form.get("kullanici_adi"), rol, id)
+        )
     conn.commit(); conn.close()
     return redirect(url_for("kullanici_yonetimi"))
 
@@ -367,7 +567,25 @@ def mukellef_anlasma(id, durum):
 def ayarlari_kaydet():
     if session.get("role") != "admin": return redirect(url_for("ana_sayfa"))
     conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("UPDATE ayarlar SET ymm_adi=?, ymm_oda=?, ymm_sicil=?, ymm_muhur=?, ymm_adres=?, ymm_tel=?, api_key=?, admin_user=?, admin_pass=? WHERE id=1", (request.form.get("ymm_adi"), request.form.get("ymm_oda"), request.form.get("ymm_sicil"), request.form.get("ymm_muhur"), request.form.get("ymm_adres"), request.form.get("ymm_tel"), request.form.get("api_key"), request.form.get("admin_user"), request.form.get("admin_pass")))
+    c.execute("SELECT api_key, admin_pass FROM ayarlar WHERE id=1")
+    mevcut = c.fetchone() or ("", "")
+    api_key = request.form.get("api_key")
+    if api_key is None:
+        api_key = mevcut[0]
+    yeni_admin_sifresi = request.form.get("admin_pass") or ""
+    admin_user = (request.form.get("admin_user") or "").strip()
+    if not admin_user:
+        conn.close()
+        return "Admin kullanıcı adı boş bırakılamaz.", 400
+    if yeni_admin_sifresi and len(yeni_admin_sifresi) < 8:
+        conn.close()
+        return "Yeni admin şifresi en az 8 karakter olmalıdır.", 400
+
+    admin_pass_hash = generate_password_hash(yeni_admin_sifresi) if yeni_admin_sifresi else mevcut[1]
+    c.execute(
+        "UPDATE ayarlar SET ymm_adi=?, ymm_oda=?, ymm_sicil=?, ymm_muhur=?, ymm_adres=?, ymm_tel=?, api_key=?, admin_user=?, admin_pass=? WHERE id=1",
+        (request.form.get("ymm_adi"), request.form.get("ymm_oda"), request.form.get("ymm_sicil"), request.form.get("ymm_muhur"), request.form.get("ymm_adres"), request.form.get("ymm_tel"), api_key, admin_user, admin_pass_hash)
+    )
     conn.commit(); conn.close()
     return redirect(url_for("ana_sayfa"))
 
@@ -537,13 +755,21 @@ def indir(id):
 @app.route("/takvim")
 def takvim_sayfasi():
     if "role" not in session: return redirect(url_for("login"))
-    conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("SELECT gonderici_mail, gonderici_sifre, hedef_mail FROM mail_ayarlari WHERE id=1")
-    mail_ayarlari = c.fetchone(); simdi_str = datetime.now().strftime("%Y-%m-%dT%H:%M"); yedi_gun_once = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
-    c.execute("DELETE FROM takvim WHERE tarih_saat < ?", (yedi_gun_once,)); conn.commit()
-    c.execute("SELECT id, firma_adi, baslik, tarih_saat, aciklama FROM takvim WHERE tarih_saat >= ? ORDER BY tarih_saat ASC", (simdi_str,)); yaklasanlar = c.fetchall()
-    c.execute("SELECT id, firma_adi, baslik, tarih_saat, aciklama FROM takvim WHERE tarih_saat < ? ORDER BY tarih_saat DESC", (simdi_str,)); gecmisler = c.fetchall()
-    conn.close()
+    if guest_mi():
+        mail_ayarlari = ("", "", "")
+        yaklasanlar = []
+        gecmisler = []
+    else:
+        conn = sqlite3.connect(DB_PATH); c = conn.cursor()
+        c.execute("SELECT gonderici_mail, hedef_mail FROM mail_ayarlari WHERE id=1")
+        mail_satiri = c.fetchone() or ("", "")
+        # App password HTML'e geri gönderilmez; boş alan mevcut şifreyi korur.
+        mail_ayarlari = (mail_satiri[0], "", mail_satiri[1])
+        simdi_str = datetime.now().strftime("%Y-%m-%dT%H:%M"); yedi_gun_once = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
+        c.execute("DELETE FROM takvim WHERE tarih_saat < ?", (yedi_gun_once,)); conn.commit()
+        c.execute("SELECT id, firma_adi, baslik, tarih_saat, aciklama FROM takvim WHERE tarih_saat >= ? ORDER BY tarih_saat ASC", (simdi_str,)); yaklasanlar = c.fetchall()
+        c.execute("SELECT id, firma_adi, baslik, tarih_saat, aciklama FROM takvim WHERE tarih_saat < ? ORDER BY tarih_saat DESC", (simdi_str,)); gecmisler = c.fetchall()
+        conn.close()
     return render_template("takvim.html", role=session["role"], mail_ayarlari=mail_ayarlari, etkinlikler=yaklasanlar, gecmis_etkinlikler=gecmisler)
 
 @app.route("/takvim-ekle", methods=["POST"])
@@ -566,9 +792,20 @@ def takvim_sil(id):
 def takvim_ayarlar_kaydet():
     if session.get("role") != "admin": return redirect(url_for("ana_sayfa"))
     conn = sqlite3.connect(DB_PATH); c = conn.cursor()
-    c.execute("UPDATE mail_ayarlari SET gonderici_mail=?, gonderici_sifre=?, hedef_mail=? WHERE id=1", (request.form.get("gonderici_mail"), request.form.get("gonderici_sifre"), request.form.get("hedef_mail")))
+    c.execute("SELECT gonderici_sifre FROM mail_ayarlari WHERE id=1")
+    mevcut = c.fetchone()
+    mevcut_sifre = mevcut[0] if mevcut else ""
+    yeni_sifre = request.form.get("gonderici_sifre") or ""
+    kaydedilecek_sifre = yeni_sifre if yeni_sifre else mevcut_sifre
+    c.execute(
+        "UPDATE mail_ayarlari SET gonderici_mail=?, gonderici_sifre=?, hedef_mail=? WHERE id=1",
+        (request.form.get("gonderici_mail"), kaydedilecek_sifre, request.form.get("hedef_mail"))
+    )
     conn.commit(); conn.close()
     return redirect(url_for("takvim_sayfasi"))
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", use_reloader=False)
+    host = os.getenv("APP_HOST", "127.0.0.1")
+    port = int(os.getenv("APP_PORT", "5000"))
+    debug = _env_bool("FLASK_DEBUG", False)
+    app.run(debug=debug, host=host, port=port, use_reloader=False)

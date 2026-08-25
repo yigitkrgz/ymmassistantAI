@@ -1,16 +1,28 @@
-# Environments
+# Environment / secrets
 .env
+.env.*
+!.env.example
 
-# Node Modules
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
 node_modules/
 frontend/node_modules/
 
-# Python Caches
-__pycache__/
-*.py[cod]
-
-# Database & User Uploads
-ymm_veritabani.db
+# Runtime data / databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
 uploads/
 outputs/
 backups/
+
+# Logs / local OS
+*.log
+.DS_Store
+Thumbs.db

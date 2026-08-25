@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>YMM AI | Personel Yönetimi</title>
     <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,6 +67,7 @@
             <div class="bg-white dark:bg-[#111318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm glass-edge">
                 <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6 text-center"><i class="fa-solid fa-user-plus mr-2 text-blue-500"></i>Yeni Personel Ekle</h2>
                 <form action="/kullanici-ekle" method="post" class="flex flex-col md:flex-row gap-4 items-end">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                     <div class="flex-1 w-full">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Ad Soyad (Loglarda Çıkar)</label>
                         <input type="text" name="isim" placeholder="Örn: Ahmet Yılmaz" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
@@ -76,7 +78,14 @@
                     </div>
                     <div class="flex-1 w-full">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Sistem Şifresi</label>
-                        <input type="text" name="sifre" placeholder="Şifre" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                        <input type="password" name="sifre" placeholder="Şifre" required autocomplete="new-password" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                    </div>
+                    <div class="flex-1 w-full">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Rol</label>
+                        <select name="role" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white">
+                            <option value="staff">Personel</option>
+                            <option value="guest">Demo / Salt Okunur</option>
+                        </select>
                     </div>
                     <button type="submit" class="w-full md:w-auto py-3 px-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl shadow-sm hover:opacity-80 transition-opacity text-sm">Oluştur</button>
                 </form>
@@ -92,6 +101,7 @@
                             <tr class="bg-slate-50/50 dark:bg-white/[0.02]">
                                 <th class="py-4 px-6 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800/60">Ad Soyad</th>
                                 <th class="py-4 px-6 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800/60">Kullanıcı Adı</th>
+                                <th class="py-4 px-6 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800/60">Rol</th>
                                 <th class="py-4 px-6 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800/60">Şifre</th>
                                 <th class="py-4 px-6 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800/60 text-right">İşlemler</th>
                             </tr>
@@ -101,14 +111,18 @@
                             <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.01] transition-colors border-b border-slate-100 dark:border-slate-800/40 last:border-0">
                                 <td class="py-4 px-6 text-sm font-bold text-slate-900 dark:text-white">{{ k[1] }}</td>
                                 <td class="py-4 px-6 text-sm font-mono text-blue-500">{{ k[2] }}</td>
-                                <td class="py-4 px-6 text-sm text-slate-500 dark:text-slate-400">{{ k[3] }}</td>
+                                <td class="py-4 px-6 text-sm text-slate-500 dark:text-slate-400">
+                                    {% if k[3] == 'guest' %}<span class="px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Demo</span>{% else %}<span class="px-2 py-1 rounded-md bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold">Personel</span>{% endif %}
+                                </td>
+                                <td class="py-4 px-6 text-sm text-slate-500 dark:text-slate-400 font-mono">••••••••</td>
                                 <td class="py-4 px-6 text-right">
                                     <div class="flex justify-end gap-2">
                                         <button type="button" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
-                                                data-id="{{ k[0] }}" data-isim="{{ k[1] | e }}" data-kadi="{{ k[2] | e }}" data-sifre="{{ k[3] | e }}" 
+                                                data-id="{{ k[0] }}" data-isim="{{ k[1] | e }}" data-kadi="{{ k[2] | e }}" data-role="{{ k[3] | e }}" 
                                                 onclick="openEditModal(this)">Düzenle</button>
                                         
                                         <form action="/kullanici-sil/{{ k[0] }}" method="post" onsubmit="return confirm('Bu hesabı silmek istediğinize emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                                             <button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">Sil</button>
                                         </form>
                                     </div>
@@ -116,7 +130,7 @@
                             </tr>
                             {% endfor %}
                             {% if not kullanicilar %}
-                            <tr><td colspan="4" class="py-8 text-center text-sm font-medium text-slate-500">Sisteme kayıtlı personel bulunmuyor.</td></tr>
+                            <tr><td colspan="5" class="py-8 text-center text-sm font-medium text-slate-500">Sisteme kayıtlı personel bulunmuyor.</td></tr>
                             {% endif %}
                         </tbody>
                     </table>
@@ -129,6 +143,7 @@
         <div class="bg-white dark:bg-[#111318] p-8 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-800 glass-edge">
             <h3 class="text-lg font-bold mb-6 text-center">Personel Düzenle</h3>
             <form id="editForm" method="post" class="space-y-4">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Ad Soyad</label>
                     <input type="text" id="editIsim" name="isim" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
@@ -138,8 +153,15 @@
                     <input type="text" id="editKadi" name="kullanici_adi" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Şifre</label>
-                    <input type="text" id="editSifre" name="sifre" required class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Rol</label>
+                    <select id="editRole" name="role" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white">
+                        <option value="staff">Personel</option>
+                        <option value="guest">Demo / Salt Okunur</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Yeni Şifre</label>
+                    <input type="password" id="editSifre" name="sifre" placeholder="Değiştirmeyeceksen boş bırak" autocomplete="new-password" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
                 </div>
                 <div class="flex gap-3 pt-4">
                     <button type="button" class="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-sm" onclick="document.getElementById('editModal').style.display='none'">İptal</button>
@@ -161,7 +183,8 @@
             document.getElementById("editForm").action = "/kullanici-duzenle/" + data.id;
             document.getElementById("editIsim").value = data.isim;
             document.getElementById("editKadi").value = data.kadi;
-            document.getElementById("editSifre").value = data.sifre;
+            document.getElementById("editRole").value = data.role || "staff";
+            document.getElementById("editSifre").value = "";
             document.getElementById("editModal").style.display = "flex";
         }
     </script>

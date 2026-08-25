@@ -2,6 +2,18 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PromptInputBox } from './components/ui/ai-prompt-box';
 
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (char) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;',
+    };
+    return entities[char] ?? char;
+  });
+
 const AIChatManager = () => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -11,11 +23,12 @@ const AIChatManager = () => {
     
     if (!chatBox) return;
 
+    const safeMessage = escapeHtml(message);
     let fileText = files && files.length > 0 ? `<br><small class="text-blue-200"><i class="fa-solid fa-paperclip"></i> ${files.length} dosya eklendi</small>` : '';
     chatBox.innerHTML += `
         <div class="flex items-start gap-4 flex-row-reverse animate-[fadeIn_0.3s_ease] mb-4">
             <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 flex-shrink-0"><i class="fa-solid fa-user text-xs"></i></div>
-            <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none p-4 text-sm max-w-[85%] shadow-sm">${message} ${fileText}</div>
+            <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none p-4 text-sm max-w-[85%] shadow-sm">${safeMessage} ${fileText}</div>
         </div>`;
     
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -30,10 +43,17 @@ const AIChatManager = () => {
 
     try {
         const endpoint = (files && files.length > 0) ? '/belgeye-sor' : '/api/mevzuat-sor';
-        const res = await fetch(endpoint, { method: 'POST', body: fd });
+        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content || '';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          body: fd,
+          headers: { 'X-CSRF-Token': csrfToken },
+        });
         let cevap = await res.text();
         
-        cevap = cevap.replace(/\*\*(.*?)\*\*/g, '<b class="text-blue-500 dark:text-blue-400">$1</b>').replace(/\n/g, '<br>');
+        cevap = escapeHtml(cevap)
+          .replace(/\*\*(.*?)\*\*/g, '<b class="text-blue-500 dark:text-blue-400">$1</b>')
+          .replace(/\n/g, '<br>');
 
         chatBox.innerHTML += `
             <div class="flex items-start gap-4 animate-[fadeIn_0.3s_ease] mb-4">

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>YMM AI | Arşiv</title>
     <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,8 +93,10 @@
                                 <td class="py-3 px-4 text-right">
                                     <div class="flex justify-end gap-2">
                                         <a href="/indir/{{ r[0] }}" class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 hover:text-white transition-colors">İndir</a>
-                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post"><button type="submit" class="bg-amber-50 dark:bg-amber-500/10 text-amber-500 border border-amber-200 dark:border-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-white transition-colors">Çıkar</button></form>
-                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
+                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="bg-amber-50 dark:bg-amber-500/10 text-amber-500 border border-amber-200 dark:border-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-white transition-colors">Çıkar</button></form>
+                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
                                     </div>
                                 </td>
                             </tr>
@@ -125,8 +128,10 @@
                                 <td class="py-3 px-4 text-right">
                                     <div class="flex justify-end gap-2">
                                         <a href="/indir/{{ r[0] }}" class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-500 hover:text-white transition-colors">İndir</a>
-                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post"><button type="submit" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors">Favori</button></form>
-                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');"><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
+                                        <form action="/yildiz-degistir/{{ r[0] }}" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors">Favori</button></form>
+                                        <form action="/rapor-sil/{{ r[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">Sil</button></form>
                                     </div>
                                 </td>
                             </tr>

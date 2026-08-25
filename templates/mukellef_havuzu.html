@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>YMM AI | Müşteriler</title>
     <link rel="icon" href="{{ url_for('static', filename='logo.jpeg') }}?v=5" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,6 +62,8 @@
             </div>
         </header>
 
+        {% include "_guest_notice.html" %}
+
         <div class="p-8 max-w-7xl mx-auto space-y-6">
             
             {% if role == 'admin' %}
@@ -112,9 +115,12 @@
                                 {% if role == 'admin' %}
                                 <td class="py-3 px-4 text-center">
                                     <div class="inline-flex gap-1">
-                                        <form action="/mukellef-anlasma/{{ m[0] }}/1" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==1 %}bg-emerald-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-500{% endif %}">✓</button></form>
-                                        <form action="/mukellef-anlasma/{{ m[0] }}/2" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==2 %}bg-red-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500{% endif %}">✕</button></form>
-                                        <form action="/mukellef-anlasma/{{ m[0] }}/0" method="post"><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==0 %}bg-amber-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500{% endif %}">⏳</button></form>
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/1" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==1 %}bg-emerald-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-500{% endif %}">✓</button></form>
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/2" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==2 %}bg-red-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500{% endif %}">✕</button></form>
+                                        <form action="/mukellef-anlasma/{{ m[0] }}/0" method="post">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" /><button type="submit" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold {% if m[4]==0 %}bg-amber-500 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500{% endif %}">⏳</button></form>
                                     </div>
                                 </td>
                                 {% endif %}
@@ -126,6 +132,7 @@
                                                 onclick="openEditModal(this)">Düzenle</button>
                                         {% if role == 'admin' %}
                                         <form action="/mukellef-sil/{{ m[0] }}" method="post" onsubmit="return confirm('Emin misiniz?');">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                                             <button type="submit" class="bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-200 dark:border-red-500/20 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors">Sil</button>
                                         </form>
                                         {% endif %}
@@ -144,6 +151,7 @@
         <div class="bg-white dark:bg-[#111318] p-8 rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 glass-edge">
             <h3 class="text-lg font-bold mb-6 text-center">Müşteri Düzenle</h3>
             <form id="editForm" method="post" class="space-y-4">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
                 <input type="text" id="editUnvan" name="unvan" required placeholder="Firma Adı" class="w-full bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
                 <div class="flex gap-2">
                     <input type="text" id="editVd" name="vergi_dairesi" required placeholder="V. Dairesi" class="w-1/2 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-1 focus:ring-blue-500 outline-none dark:text-white" />
