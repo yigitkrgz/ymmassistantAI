@@ -1,72 +1,120 @@
 # 🏛️ YMM AI Intelligence Hub
-### Yeminli Mali Müşavir Yapay Zeka Denetim ve Büro Otomasyon Portalı
+
+### Yeminli Mali Müşavir Yapay Zeka Destekli Denetim, Raporlama ve Büro Otomasyon Portalı
 
 **Türkçe** | [English](#-english)
 
-YMM AI Intelligence Hub; **Yeminli Mali Müşavirler (YMM), denetim ekipleri ve mali müşavirlik ofisleri** için geliştirilmiş, Google Gemini altyapısıyla desteklenen bir **raporlama, evrak analizi ve büro otomasyon sistemi**dir.
+YMM AI Intelligence Hub; **Yeminli Mali Müşavirler (YMM), denetim ekipleri ve mali müşavirlik ofisleri** için geliştirilmiş, yapay zeka destekli bir **raporlama, evrak analizi ve büro otomasyon sistemi**dir.
 
-Sistem; Excel mizanları, PDF beyannameleri ve Word belgelerini işleyerek çalışma süreçlerini tek panel altında toplamayı, tekrar eden işleri azaltmayı ve rapor hazırlama sürecini hızlandırmayı amaçlar.
+Sistem; Excel mizanları, PDF beyannameleri, Word belgeleri, rapor süreçleri ve mükellef takibini tek panel altında toplamayı amaçlar.
 
-> **Not:** Yapay zeka tarafından üretilen rapor, mevzuat yorumu ve belge çıktıları profesyonel kullanıcı kontrolünden geçirilmelidir. Uygulama hukuki, mali veya vergisel danışmanlığın yerine geçmez.
+Google Gemini API entegrasyonu sayesinde belge analizi, rapor taslağı oluşturma ve mevzuat odaklı yapay zeka desteği sunar.
+
+> **Not:** Yapay zeka tarafından oluşturulan raporlar, mevzuat yorumları ve diğer çıktılar profesyonel kullanıcı tarafından kontrol edilmelidir. Uygulama hukuki, mali veya vergisel danışmanlığın yerine geçmez.
 
 ---
 
 ## 🚀 Öne Çıkan Özellikler
 
-- **🤖 Yapay Zeka Destekli Rapor Motoru**  
-  Mizan, beyanname ve ek belgeleri analiz ederek Word (`.docx`) formatında YMM rapor taslakları oluşturur.
+### 🤖 Yapay Zeka Destekli Rapor Motoru
 
-- **📄 Dinamik Word Şablon Yönetimi**  
-  Kullanıcıların kendi `.docx` şablonlarını sisteme ekleyerek rapor çıktılarının ofis formatına göre hazırlanmasına imkan verir.
+Mizan, beyanname ve destekleyici belgeleri analiz ederek Word (`.docx`) formatında YMM rapor taslakları oluşturur.
 
-- **🔍 Evrak İçi Arama Motoru**  
-  Yüklenen Excel, PDF ve Word belgeleri hakkında doğal dilde soru sorulabilir ve doküman içeriği üzerinden yanıt alınabilir.
+### 📄 Dinamik Word Şablon Yönetimi
 
-- **💬 Yapay Zeka Mevzuat Asistanı**  
-  Vergi mevzuatı, tebliğler, sirkülerler ve YMM uygulamaları hakkında yardımcı bir AI sohbet arayüzü sunar.
+Kullanıcıların kendi `.docx` şablonlarını sisteme eklemesine ve hazırlanan raporların ofis formatına uygun oluşturulmasına imkan verir.
 
-- **📊 Anlık Mizan Analizi**  
-  Excel mizanlarının borç/alacak dengesini kontrol eder ve hesap dağılımlarını analiz eder.
+### 🔍 Evrak İçi Arama
 
-- **👥 Personel ve Rol Yönetimi**  
-  Ofis çalışanları için ayrı kullanıcı hesapları ve yetki seviyeleri tanımlanabilir.
+Yüklenen Excel, PDF ve Word belgeleri üzerinde doğal dil ile soru sorulabilir.
 
-- **🛡️ Salt Okunur Guest / Demo Rolü**  
-  Demo kullanıcısı gerçek ofis verilerini değiştiremez, hassas ekranlara erişemez ve veri oluşturan işlemleri çalıştıramaz.
+Sistem belge içeriğini analiz ederek ilgili veriler üzerinden yanıt üretir.
 
-- **📈 İş Akışı Panosu (Kanban)**  
-  Rapor ve iş süreçleri `Taslak`, `Onay Bekliyor`, `Vergi Dairesinde` ve `Tamamlandı` gibi aşamalarda takip edilebilir.
+### 💬 Yapay Zeka Mevzuat Asistanı
 
-- **🗂️ Mükellef Portföyü (CRM)**  
-  Firma bilgileri, sözleşme durumları ve ilgili çalışma kayıtları tek havuzda yönetilebilir.
+Vergi mevzuatı, tebliğler, sirkülerler ve YMM uygulamaları hakkında yardımcı bir yapay zeka sohbet arayüzü sunar.
 
-- **📅 Akıllı Ajanda ve E-posta Hatırlatıcı**  
-  Vergi takvimi, toplantılar ve kritik tarihler için hatırlatma kayıtları oluşturulabilir.
+### 📊 Mizan Analizi
 
-- **📝 Teklif / Sözleşme Jeneratörü**  
-  Firma bilgileri kullanılarak hizmet teklifi ve sözleşme taslakları hazırlanabilir.
+Excel mizanlarında:
 
-- **💾 Veritabanı Yedekleme**  
-  Uygulama içinden veritabanı yedeği oluşturulabilir ve gerektiğinde önceki yedeklere dönülebilir.
+- Borç / alacak dengesi
+- Hesap dağılımları
+- Finansal veriler
+- Hesap hareketleri
+
+analiz edilebilir.
+
+### 👥 Personel ve Rol Yönetimi
+
+Ofis çalışanları için ayrı kullanıcı hesapları oluşturulabilir.
+
+Kullanıcılar farklı yetki seviyeleriyle sisteme erişebilir.
+
+### 🛡️ Guest / Demo Rolü
+
+`guest` rolü salt okunur şekilde sınırlandırılmıştır.
+
+Guest kullanıcılar:
+
+- gerçek mükellef verilerini değiştiremez,
+- rapor oluşturamaz,
+- dosya yükleyemez,
+- AI işlemleri çalıştıramaz,
+- hassas yönetim ekranlarına erişemez.
+
+### 📈 İş Akışı Panosu
+
+Kanban tabanlı iş akışı sistemi sayesinde rapor ve diğer çalışmalar farklı aşamalarda takip edilebilir.
+
+Örnek durumlar:
+
+```text
+Taslak
+↓
+Onay Bekliyor
+↓
+Vergi Dairesinde
+↓
+Tamamlandı
+```
+
+### 🗂️ Mükellef Portföyü / CRM
+
+Firma ve mükellef bilgileri merkezi bir panel üzerinden yönetilebilir.
+
+### 📅 Ajanda ve Hatırlatıcı
+
+Vergi tarihleri, toplantılar ve önemli işler için takvim kayıtları oluşturulabilir.
+
+### 📝 Teklif / Sözleşme Oluşturma
+
+Firma bilgileri kullanılarak hizmet teklifi ve sözleşme taslakları hazırlanabilir.
+
+### 💾 Veritabanı Yedekleme
+
+Uygulamanın SQLite veritabanı için yedek oluşturma ve geri yükleme desteği bulunur.
 
 ---
 
-## 🧱 Kullanılan Teknolojiler
+# 🧱 Kullanılan Teknolojiler
 
-### Backend
+## Backend
 
 - Python
 - Flask
 - SQLite
 - Google Gemini API (`google-genai`)
 - Pandas
-- OpenPyXL / xlrd
+- OpenPyXL
+- xlrd
 - PyMuPDF
 - python-docx
 
-### Frontend
+## Frontend
 
-- HTML / CSS
+- HTML
+- CSS
 - Tailwind CSS
 - React
 - TypeScript
@@ -75,63 +123,56 @@ Sistem; Excel mizanları, PDF beyannameleri ve Word belgelerini işleyerek çal�
 - Radix UI
 - Lucide React
 
-### Deployment
+## Deployment
 
-- Nginx Reverse Proxy
+Uygulama lokal olarak kullanılabileceği gibi bir sunucu üzerinde de çalıştırılabilir.
+
+Sunucu kurulumu için kullanılabilecek teknolojiler:
+
+- Nginx
 - PM2
 - Let's Encrypt / Certbot
 - Cloudflare
 
 ---
 
-## 🔐 Güvenlik
+# 🔐 Güvenlik
 
-Uygulamada aşağıdaki temel güvenlik önlemleri bulunur:
+Projede temel güvenlik önlemleri uygulanmıştır.
 
-- Kaynak kod içinde sabit admin kullanıcı adı veya admin şifresi tutulmaz.
-- İlk admin hesabı ortam değişkenleriyle oluşturulur.
-- Admin ve personel şifreleri veritabanında **hashlenmiş** olarak saklanır.
-- Eski düz metin şifreler uygulama başlatıldığında hash formatına taşınabilir.
-- `guest` rolü backend tarafında salt okunur olarak sınırlandırılır.
-- Veri değiştiren isteklerde CSRF kontrolü uygulanır.
-- Oturum cookie'leri `HttpOnly` ve `SameSite=Lax` olarak ayarlanır.
-- HTTPS dağıtımlarında `COOKIE_SECURE=true` kullanılabilir.
-- Flask varsayılan olarak `127.0.0.1` üzerinde çalışır ve reverse proxy arkasında kullanılabilir.
-- `.env`, SQLite veritabanları, yüklenen dosyalar, çıktılar ve yedekler Git dışında tutulur.
-- AI sohbetindeki metinler HTML'e eklenmeden önce güvenli biçimde işlenir.
-- SMTP parola alanı ve API anahtarı gibi hassas değerler tekrar HTML'e basılmaz.
-- `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` ve `Permissions-Policy` başlıkları kullanılır.
+- Kaynak kod içerisinde sabit admin kullanıcı adı veya şifresi bulunmaz.
+- İlk admin hesabı ortam değişkenleri üzerinden oluşturulur.
+- Kullanıcı ve admin şifreleri veritabanında hashlenmiş olarak saklanır.
+- Eski düz metin şifreler otomatik olarak hash formatına dönüştürülebilir.
+- `guest` rolü backend seviyesinde salt okunur olarak sınırlandırılır.
+- Veri değiştiren isteklerde CSRF koruması uygulanır.
+- Session cookie'leri `HttpOnly` ve `SameSite=Lax` özelliklerini kullanır.
+- HTTPS ortamlarında Secure Cookie desteği bulunur.
+- Yapay zeka sohbet çıktıları HTML'e eklenmeden önce güvenli şekilde işlenir.
+- API anahtarları ve SMTP parolaları arayüz üzerinde tekrar görüntülenmez.
+- Hassas çalışma dosyaları Git repository dışında tutulur.
+- Güvenlik başlıkları kullanılır:
+  - `Content-Security-Policy`
+  - `X-Content-Type-Options`
+  - `Referrer-Policy`
+  - `Permissions-Policy`
 
-### `FRAME_ANCESTORS`
+---
 
-`FRAME_ANCESTORS`, uygulamanın hangi origin'ler tarafından `iframe` içinde açılabileceğini belirleyen CSP ayarıdır. Bir şifre, token veya API anahtarı değildir.
+# 🛠️ Kurulum
 
-Güvenli varsayılan:
+## 1. Repository'yi klonlayın
 
-```env
-FRAME_ANCESTORS='self'
-```
-
-Uygulama başka bir siteye iframe olarak gömülecekse izin verilen origin açıkça eklenebilir:
-
-```env
-FRAME_ANCESTORS='self' https://portfolio.example.com
+```bash
+git clone https://github.com/yigitkrgz/ymmassistantAI.git
+cd ymmassistantAI
 ```
 
 ---
 
-## 🛠️ Kurulum
+## 2. Python sanal ortamı oluşturun
 
-### 1. Repository'yi klonlayın
-
-```bash
-git clone <repository-url>
-cd gitymm
-```
-
-### 2. Python sanal ortamını oluşturun
-
-#### Windows
+### Windows
 
 ```powershell
 python -m venv .venv
@@ -139,7 +180,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-#### Linux / macOS
+### Linux / macOS
 
 ```bash
 python3 -m venv .venv
@@ -149,9 +190,11 @@ pip install -r requirements.txt
 
 ---
 
-## ⚙️ Ortam Değişkenleri (`.env`)
+# ⚙️ Ortam Değişkenleri
 
-Gerçek `.env` dosyası repository'de tutulmaz. Başlangıç için `.env.example` dosyasını kopyalayın.
+Gerçek `.env` dosyası repository içerisinde tutulmaz.
+
+Öncelikle `.env.example` dosyasını kopyalayın.
 
 ### Windows
 
@@ -165,7 +208,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Örnek yapı:
+Temel yapı:
 
 ```env
 FLASK_SECRET_KEY=CHANGE_ME_WITH_A_RANDOM_64_CHAR_HEX
@@ -181,35 +224,54 @@ APP_PORT=5000
 FLASK_DEBUG=false
 
 MAX_UPLOAD_MB=50
-FRAME_ANCESTORS='self'
 ```
 
-### Flask Secret Key oluşturma
+---
 
-`FLASK_SECRET_KEY`, Flask'ın kullanıcı oturumlarını ve güvenlik açısından önemli session verilerini imzalamak için kullandığı gizli anahtardır. Kullanıcı şifresi veya veritabanı parolası değildir.
+## 🔑 Flask Secret Key
 
-Rastgele bir anahtar üretmek için:
+`FLASK_SECRET_KEY`, Flask tarafından kullanıcı oturumlarını ve session verilerini güvenli şekilde imzalamak için kullanılır.
+
+Bu değer:
+
+- admin şifresi değildir,
+- kullanıcı şifresi değildir,
+- Gemini API anahtarı değildir.
+
+Rastgele bir secret oluşturmak için:
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Üretilen değer gerçek `.env` dosyasındaki `FLASK_SECRET_KEY` alanına yazılmalıdır.
-
-### İlk admin hesabı
-
-İlk kurulum sırasında:
+Oluşturulan değer `.env` dosyasına eklenmelidir:
 
 ```env
-INITIAL_ADMIN_USER=admin
-INITIAL_ADMIN_PASSWORD=guclu_bir_ilk_sifre
+FLASK_SECRET_KEY=URETILEN_DEGER
 ```
 
-değerleri kullanılır. Admin kaydı oluşturulduktan sonra giriş bilgileri uygulama üzerinden yönetilebilir.
+Gerçek `FLASK_SECRET_KEY` repository'ye gönderilmemelidir.
 
 ---
 
-## ▶️ Uygulamayı Çalıştırma
+# 👤 İlk Admin Hesabı
+
+İlk çalıştırmadan önce `.env` içerisinde admin hesabı belirlenmelidir:
+
+```env
+INITIAL_ADMIN_USER=admin
+INITIAL_ADMIN_PASSWORD=guclu_bir_sifre
+```
+
+Uygulama ilk kez başlatıldığında admin hesabı oluşturulur.
+
+Şifre veritabanında düz metin olarak değil, **hashlenmiş** şekilde saklanır.
+
+İlk admin oluşturulduktan sonra giriş bilgileri uygulama üzerinden yönetilebilir.
+
+---
+
+# ▶️ Uygulamayı Çalıştırma
 
 ```bash
 python backend/web.py
@@ -221,13 +283,19 @@ Varsayılan adres:
 http://127.0.0.1:5000
 ```
 
+Tarayıcı üzerinden bu adrese giderek uygulamaya erişebilirsiniz.
+
 ---
 
-## 🎨 Frontend Bundle
+# 🎨 Frontend
 
-Repository hazır `static/js/ai-chat-bundle.js` dosyasını içerir.
+Repository içerisinde hazır frontend bundle bulunmaktadır:
 
-React / TypeScript tarafında değişiklik yapıldığında bundle yeniden oluşturulabilir:
+```text
+static/js/ai-chat-bundle.js
+```
+
+React / TypeScript kodlarında değişiklik yapıldıysa frontend yeniden build edilebilir:
 
 ```bash
 cd frontend
@@ -238,18 +306,31 @@ cd ..
 
 ---
 
-## 🖥️ Lokal ve Sunucu Kullanımı
+# 🖥️ Sunucuda Çalıştırma
 
-### Lokal geliştirme
+Uygulama varsayılan olarak:
 
-```env
-COOKIE_SECURE=false
-APP_HOST=127.0.0.1
-APP_PORT=5000
-FLASK_DEBUG=false
+```text
+127.0.0.1:5000
 ```
 
-### HTTPS + reverse proxy
+üzerinde çalışacak şekilde yapılandırılmıştır.
+
+Production ortamında Flask portunun doğrudan internete açılması yerine reverse proxy kullanılması önerilir.
+
+Örnek mimari:
+
+```text
+Internet
+   ↓
+HTTPS
+   ↓
+Nginx
+   ↓
+Flask 127.0.0.1:5000
+```
+
+HTTPS kullanılan bir ortamda:
 
 ```env
 COOKIE_SECURE=true
@@ -258,72 +339,60 @@ APP_PORT=5000
 FLASK_DEBUG=false
 ```
 
-Önerilen sunucu mimarisi:
+kullanılabilir.
 
-```text
-Internet
-   ↓
-HTTPS / CDN
-   ↓
-Nginx :443
-   ↓
-Flask 127.0.0.1:5000
+Lokal geliştirme ortamında:
+
+```env
+COOKIE_SECURE=false
+APP_HOST=127.0.0.1
+APP_PORT=5000
+FLASK_DEBUG=false
 ```
 
-Flask uygulamasının portunu doğrudan internete açmak yerine Nginx gibi bir reverse proxy arkasında çalıştırmak önerilir.
+yeterlidir.
 
 ---
 
-## 👤 Guest / Demo Rolü
+# 👤 Guest / Demo Kullanıcısı
 
-Admin panelinden `guest` rolünde bir kullanıcı oluşturulabilir.
+Admin panelinden `guest` rolünde kullanıcı oluşturulabilir.
 
-Guest kullanıcı:
+Guest kullanıcı sisteme giriş yapabilir ve arayüzü inceleyebilir ancak kritik işlemler backend tarafında engellenir.
 
-- uygulama arayüzünü gezebilir,
-- gerçek mükellef ve rapor verilerini göremez,
-- veri ekleyemez, silemez veya değiştiremez,
-- AI sorgusu çalıştıramaz,
+Guest hesabı:
+
+- veri ekleyemez,
+- veri silemez,
+- veri değiştiremez,
+- rapor oluşturamaz,
+- AI isteği gönderemez,
 - dosya yükleyemez,
-- ayar, log, yedek ve hassas ofis ekranlarına erişemez.
+- yönetim ve hassas ofis ekranlarına erişemez.
 
-Bu rol, uygulamanın kontrollü bir canlı demosunun sunulması için kullanılabilir.
+Bu yapı, sistemi gerçek verilere erişim vermeden göstermek veya test ettirmek için kullanılabilir.
 
 ---
 
-## 🔑 Admin Şifresini Sıfırlama
+# 🔑 Admin Şifresini Sıfırlama
 
-Kaynak kodda kalıcı bir master şifre bulunmaz.
+Projede kaynak kod içerisine gömülmüş kalıcı bir master şifre bulunmaz.
 
-Admin giriş bilgileri unutulursa uygulamanın çalıştığı makinede:
+Admin giriş bilgileri unutulursa:
 
 ```bash
 python backend/reset_admin.py
 ```
 
-komutu çalıştırılabilir. Yeni şifre hashlenerek veritabanına kaydedilir.
+komutu kullanılabilir.
+
+Yeni şifre güvenli biçimde hashlenerek veritabanına kaydedilir.
 
 ---
 
-## 🌐 iframe Entegrasyonu
+# 🔒 Hassas ve Yerel Dosyalar
 
-Uygulama HTTPS üzerinden başka bir web uygulamasına gömülebilir:
-
-```html
-<iframe src="https://app.example.com"></iframe>
-```
-
-Parent sitenin origin'i `.env` içindeki `FRAME_ANCESTORS` değerine eklenmelidir:
-
-```env
-FRAME_ANCESTORS='self' https://portfolio.example.com
-```
-
----
-
-## 🔒 Hassas ve Yerel Dosyalar
-
-Aşağıdaki dosya ve klasörler çalışma ortamına özeldir ve `.gitignore` tarafından hariç tutulur:
+Aşağıdaki dosya ve klasörler çalışma ortamına özeldir ve repository içerisinde tutulmaz:
 
 ```text
 .env
@@ -338,78 +407,146 @@ node_modules/
 __pycache__/
 ```
 
-`.env.example` yalnızca örnek değişken adları ve placeholder değerler içerir; gerçek secret değerleri içermez.
+`.env.example` repository içerisinde tutulabilir çünkü yalnızca örnek değişkenler ve placeholder değerler içerir.
+
+Gerçek:
+
+- API anahtarları,
+- parolalar,
+- secret keyler,
+- kullanıcı verileri,
+- mükellef dosyaları
+
+Git repository içerisine eklenmemelidir.
+
+---
+
+# ⚠️ Uyarı
+
+Bu proje yazılım geliştirme, iş akışı otomasyonu ve profesyonel destek amacıyla geliştirilmiştir.
+
+Yapay zeka tarafından üretilen:
+
+- raporlar,
+- vergi yorumları,
+- mevzuat açıklamaları,
+- finansal analizler
+
+nihai profesyonel görüş olarak kullanılmadan önce yetkili bir uzman tarafından kontrol edilmelidir.
 
 ---
 
 # 🇬🇧 English
 
-### AI-Assisted Audit, Reporting and Office Automation Portal for YMM Professionals
+## YMM AI Intelligence Hub
 
-YMM AI Intelligence Hub is an **AI-assisted reporting, document analysis and office automation platform** designed for Certified Public Accountants (YMM), audit teams and accounting offices.
+### AI-Assisted Audit, Reporting and Office Automation Platform for YMM Professionals
 
-The application brings Excel trial balances, PDF declarations, Word documents, workflow tracking and AI-assisted reporting into a single interface. Its goal is to reduce repetitive work and speed up document-heavy professional workflows.
+YMM AI Intelligence Hub is an **AI-assisted reporting, document analysis and office automation platform** designed for Turkish Sworn-in Certified Public Accountants (YMM), audit teams and accounting offices.
 
-> **Disclaimer:** AI-generated reports, legislation interpretations and document outputs should be reviewed by a qualified professional. The application does not replace legal, financial or tax advice.
+The application brings document processing, trial balance analysis, AI-assisted reporting, client management and workflow tracking into a single interface.
 
----
+Google Gemini integration provides AI-assisted document analysis, report drafting and legislation-related assistance.
 
-## 🚀 Key Features
-
-- **🤖 AI-Assisted Report Engine**  
-  Analyzes trial balances, declarations and supporting documents to generate Word (`.docx`) report drafts.
-
-- **📄 Dynamic Word Template Management**  
-  Custom `.docx` templates can be used to match an office's preferred report format.
-
-- **🔍 Document Search**  
-  Users can ask natural-language questions about uploaded Excel, PDF and Word files.
-
-- **💬 AI Legislation Assistant**  
-  Provides a conversational interface for tax regulations, communiqués, circulars and YMM-related workflows.
-
-- **📊 Trial Balance Analysis**  
-  Checks debit/credit balance and analyzes account distributions in Excel trial balances.
-
-- **👥 Staff and Role Management**  
-  Supports separate user accounts and role-based access for office staff.
-
-- **🛡️ Read-Only Guest / Demo Role**  
-  Guest users cannot modify production data, access sensitive office screens, upload files or run data-changing actions.
-
-- **📈 Kanban Workflow Board**  
-  Tracks reports and tasks across stages such as Draft, Pending Approval, Tax Office and Completed.
-
-- **🗂️ Client Portfolio / CRM**  
-  Manages company information, engagement status and related work records in one place.
-
-- **📅 Calendar and E-mail Reminders**  
-  Supports reminders for tax deadlines, meetings and critical dates.
-
-- **📝 Proposal / Contract Generator**  
-  Generates service proposal and contract drafts using client information.
-
-- **💾 Database Backups**  
-  Supports creating and restoring application database backups.
+> **Disclaimer:** AI-generated reports, interpretations and other outputs should always be reviewed by a qualified professional. The application does not replace legal, financial or tax advice.
 
 ---
 
-## 🧱 Tech Stack
+# 🚀 Key Features
 
-### Backend
+### 🤖 AI-Assisted Report Engine
+
+Analyzes trial balances, declarations and supporting documents to create Word (`.docx`) report drafts.
+
+### 📄 Dynamic Word Template Management
+
+Users can provide custom `.docx` templates and generate reports according to their preferred office format.
+
+### 🔍 Document Search
+
+Natural-language questions can be asked about uploaded Excel, PDF and Word documents.
+
+### 💬 AI Legislation Assistant
+
+Provides an AI-powered conversational interface for tax legislation, communiqués, circulars and YMM-related workflows.
+
+### 📊 Trial Balance Analysis
+
+Analyzes:
+
+- debit / credit balance,
+- account distributions,
+- financial data,
+- account movements.
+
+### 👥 Staff and Role Management
+
+Separate accounts and permission levels can be created for office employees.
+
+### 🛡️ Guest / Demo Role
+
+The `guest` role is enforced as read-only.
+
+Guest users cannot:
+
+- modify real client data,
+- generate reports,
+- upload files,
+- execute AI operations,
+- access sensitive management screens.
+
+### 📈 Workflow Board
+
+A Kanban-based workflow system can be used to track reports and other tasks through different stages.
+
+Example:
+
+```text
+Draft
+↓
+Pending Approval
+↓
+Tax Office
+↓
+Completed
+```
+
+### 🗂️ Client Portfolio / CRM
+
+Client and company information can be managed from a centralized interface.
+
+### 📅 Calendar and Reminders
+
+Important tax dates, meetings and tasks can be tracked.
+
+### 📝 Proposal / Contract Generation
+
+Service proposals and contract drafts can be created using client information.
+
+### 💾 Database Backup
+
+SQLite database backups can be created and restored when necessary.
+
+---
+
+# 🧱 Tech Stack
+
+## Backend
 
 - Python
 - Flask
 - SQLite
 - Google Gemini API (`google-genai`)
 - Pandas
-- OpenPyXL / xlrd
+- OpenPyXL
+- xlrd
 - PyMuPDF
 - python-docx
 
-### Frontend
+## Frontend
 
-- HTML / CSS
+- HTML
+- CSS
 - Tailwind CSS
 - React
 - TypeScript
@@ -418,63 +555,56 @@ The application brings Excel trial balances, PDF declarations, Word documents, w
 - Radix UI
 - Lucide React
 
-### Deployment
+## Deployment
 
-- Nginx Reverse Proxy
+The application can run locally or on a server.
+
+Common deployment tools include:
+
+- Nginx
 - PM2
 - Let's Encrypt / Certbot
 - Cloudflare
 
 ---
 
-## 🔐 Security
+# 🔐 Security
 
-The application includes several baseline security controls:
+The project includes several baseline security controls:
 
-- No hard-coded admin username or password in source code.
-- Initial admin credentials are provided through environment variables.
-- Admin and staff passwords are stored as password hashes.
-- Legacy plaintext passwords can be migrated to hashed values during startup.
-- The `guest` role is enforced as read-only on the backend.
+- No hard-coded administrator username or password.
+- Initial administrator credentials are configured using environment variables.
+- User and administrator passwords are stored as hashes.
+- Legacy plaintext passwords can be migrated to hashed values.
+- The `guest` role is enforced as read-only by the backend.
 - CSRF protection is applied to state-changing requests.
 - Session cookies use `HttpOnly` and `SameSite=Lax`.
-- `COOKIE_SECURE=true` can be enabled for HTTPS deployments.
-- Flask binds to `127.0.0.1` by default and can run behind a reverse proxy.
-- Environment files, databases, uploads, generated outputs and backups are excluded from Git.
-- AI chat content is safely handled before being inserted into HTML.
-- Sensitive values such as SMTP passwords and API keys are not rendered back into forms.
-- Security headers include `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`.
+- Secure cookies can be enabled for HTTPS environments.
+- AI-generated text is safely handled before being inserted into HTML.
+- API keys and SMTP passwords are not rendered back into forms.
+- Sensitive runtime files are excluded from Git.
+- Security headers include:
+  - `Content-Security-Policy`
+  - `X-Content-Type-Options`
+  - `Referrer-Policy`
+  - `Permissions-Policy`
 
-### `FRAME_ANCESTORS`
+---
 
-`FRAME_ANCESTORS` controls which origins may embed the application inside an `iframe`. It is not a password, token or API key.
+# 🛠️ Installation
 
-Secure default:
+## 1. Clone the repository
 
-```env
-FRAME_ANCESTORS='self'
-```
-
-To allow embedding from another website, add the parent origin explicitly:
-
-```env
-FRAME_ANCESTORS='self' https://portfolio.example.com
+```bash
+git clone https://github.com/yigitkrgz/ymmassistantAI.git
+cd ymmassistantAI
 ```
 
 ---
 
-## 🛠️ Installation
+## 2. Create a virtual environment
 
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd gitymm
-```
-
-### 2. Create a Python virtual environment
-
-#### Windows
+### Windows
 
 ```powershell
 python -m venv .venv
@@ -482,7 +612,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-#### Linux / macOS
+### Linux / macOS
 
 ```bash
 python3 -m venv .venv
@@ -492,9 +622,11 @@ pip install -r requirements.txt
 
 ---
 
-## ⚙️ Environment Variables (`.env`)
+# ⚙️ Environment Variables
 
-The real `.env` file is not stored in the repository. Copy `.env.example` first.
+The real `.env` file is not included in the repository.
+
+Create it from `.env.example`.
 
 ### Windows
 
@@ -508,7 +640,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Example configuration:
+Example:
 
 ```env
 FLASK_SECRET_KEY=CHANGE_ME_WITH_A_RANDOM_64_CHAR_HEX
@@ -524,35 +656,54 @@ APP_PORT=5000
 FLASK_DEBUG=false
 
 MAX_UPLOAD_MB=50
-FRAME_ANCESTORS='self'
 ```
 
-### Generate a Flask Secret Key
+---
 
-`FLASK_SECRET_KEY` is used by Flask to cryptographically sign session data. It is not a user password or database password.
+## 🔑 Flask Secret Key
 
-Generate a random key with:
+`FLASK_SECRET_KEY` is used by Flask to cryptographically sign user sessions and other security-sensitive session data.
+
+It is not:
+
+- an administrator password,
+- a user password,
+- a Gemini API key.
+
+Generate one with:
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Store the generated value only in the local/server `.env` file.
-
-### Initial Admin Account
-
-On first startup, the application uses:
+Store the generated value in the local `.env` file:
 
 ```env
-INITIAL_ADMIN_USER=admin
-INITIAL_ADMIN_PASSWORD=a_strong_initial_password
+FLASK_SECRET_KEY=GENERATED_VALUE
 ```
 
-After the admin record has been created, credentials can be managed from the application.
+Never commit the real secret key to a public repository.
 
 ---
 
-## ▶️ Running the Application
+# 👤 Initial Administrator Account
+
+Before the first startup, configure:
+
+```env
+INITIAL_ADMIN_USER=admin
+INITIAL_ADMIN_PASSWORD=a_strong_password
+```
+
+The application creates the administrator account during initial database setup.
+
+The password is stored as a secure hash instead of plaintext.
+
+After initial setup, administrator credentials can be managed through the application.
+
+---
+
+# ▶️ Running the Application
 
 ```bash
 python backend/web.py
@@ -564,13 +715,19 @@ Default address:
 http://127.0.0.1:5000
 ```
 
+Open this address in a web browser.
+
 ---
 
-## 🎨 Frontend Bundle
+# 🎨 Frontend
 
-The repository includes a prebuilt `static/js/ai-chat-bundle.js` file.
+A prebuilt frontend bundle is included:
 
-After changing the React / TypeScript source:
+```text
+static/js/ai-chat-bundle.js
+```
+
+After modifying the React / TypeScript source:
 
 ```bash
 cd frontend
@@ -581,18 +738,29 @@ cd ..
 
 ---
 
-## 🖥️ Local and Server Configuration
+# 🖥️ Server Deployment
 
-### Local development
+By default, the Flask application binds to:
 
-```env
-COOKIE_SECURE=false
-APP_HOST=127.0.0.1
-APP_PORT=5000
-FLASK_DEBUG=false
+```text
+127.0.0.1:5000
 ```
 
-### HTTPS behind a reverse proxy
+For production deployment, using a reverse proxy instead of exposing the Flask application port directly to the internet is recommended.
+
+Example:
+
+```text
+Internet
+   ↓
+HTTPS
+   ↓
+Nginx
+   ↓
+Flask 127.0.0.1:5000
+```
+
+For HTTPS deployment:
 
 ```env
 COOKIE_SECURE=true
@@ -601,71 +769,54 @@ APP_PORT=5000
 FLASK_DEBUG=false
 ```
 
-Recommended deployment layout:
+For local use:
 
-```text
-Internet
-   ↓
-HTTPS / CDN
-   ↓
-Nginx :443
-   ↓
-Flask 127.0.0.1:5000
+```env
+COOKIE_SECURE=false
+APP_HOST=127.0.0.1
+APP_PORT=5000
+FLASK_DEBUG=false
 ```
 
-Running Flask behind a reverse proxy is recommended instead of exposing its application port directly to the internet.
-
 ---
 
-## 👤 Guest / Demo Role
+# 👤 Guest / Demo User
 
-A user with the `guest` role can be created from the admin panel.
+A user with the `guest` role can be created from the administrator panel.
 
-Guest users can browse the demo interface but cannot:
+Guest users can access the interface but backend restrictions prevent sensitive actions.
 
-- view real client/report data,
-- create, delete or modify data,
-- run AI requests,
+Guest users cannot:
+
+- add data,
+- delete data,
+- modify data,
+- generate reports,
+- execute AI requests,
 - upload files,
-- access settings, logs, backups or sensitive office screens.
+- access sensitive administration screens.
 
-This role can be used to provide a controlled live demonstration of the application.
+This provides a safe way to demonstrate or test the interface without exposing real operational data.
 
 ---
 
-## 🔑 Resetting the Admin Password
+# 🔑 Resetting the Administrator Password
 
-There is no permanent master password hard-coded in the project.
+The project does not contain a permanent hard-coded master password.
 
-If the admin credentials are lost, run:
+If administrator credentials are lost, run:
 
 ```bash
 python backend/reset_admin.py
 ```
 
-The new password is stored as a hash in the database.
+The new password is stored as a secure hash in the database.
 
 ---
 
-## 🌐 iframe Integration
+# 🔒 Local and Sensitive Files
 
-The application can be embedded in another HTTPS website:
-
-```html
-<iframe src="https://app.example.com"></iframe>
-```
-
-Add the parent site's origin to `FRAME_ANCESTORS`:
-
-```env
-FRAME_ANCESTORS='self' https://portfolio.example.com
-```
-
----
-
-## 🔒 Local and Sensitive Files
-
-The following files and directories are environment-specific and are excluded through `.gitignore`:
+The following runtime files and directories are intentionally excluded from the repository:
 
 ```text
 .env
@@ -680,10 +831,29 @@ node_modules/
 __pycache__/
 ```
 
-`.env.example` contains only example variable names and placeholder values. Real secrets belong in the local/server `.env` file.
+`.env.example` remains in the repository because it contains only example variables and placeholder values.
+
+Real:
+
+- API keys,
+- passwords,
+- secret keys,
+- user data,
+- client documents
+
+should never be committed to the repository.
 
 ---
 
-## ⚠️ Disclaimer
+# ⚠️ Disclaimer
 
-This project is intended for software development, workflow automation and professional-assistance use. AI-generated financial, tax or legal content should not be treated as a final professional opinion without qualified human review.
+This project is intended for software development, workflow automation and professional-assistance purposes.
+
+AI-generated:
+
+- reports,
+- tax interpretations,
+- legislation explanations,
+- financial analyses
+
+should be reviewed by a qualified professional before being treated as final professional output.
